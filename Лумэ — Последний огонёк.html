@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Лумэ — Последний огонёк</title>
+<meta name="claude:search" content="Браузерная 2D-игра-кликер на русском языке со сюжетом и неожиданными поворотами. Игрок согревает светящееся существо Лумэ в ночном космосе, покупает улучшения и открывает историю. Тёмный звёздный фон, неоновое свечение, мультяшный стиль, похожа на Cookie Clicker и Universal Paperclips.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root{--bg:#070914;--panel:rgba(20,24,48,.72);--line:rgba(160,180,255,.18);--tx:#eaf0ff;--mut:#8f9bc8;--glow:#ffc86b;--glow2:#ff8a4c;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body.awake{--glow:#b9a6ff;--glow2:#59d7ff}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-touch-callout:none}
+*{touch-action:manipulation}
+body{background:radial-gradient(ellipse at 15% 85%,rgba(100,60,220,.28),transparent 55%),radial-gradient(ellipse at 85% 15%,rgba(255,110,170,.2),transparent 50%),radial-gradient(ellipse at 60% 60%,rgba(40,170,230,.12),transparent 55%),radial-gradient(ellipse at 50% 30%,#14193a,var(--bg) 70%);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#app{position:relative;z-index:1;height:100%;display:grid;grid-template-columns:1fr 340px;gap:14px;padding:14px}
+#main{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;position:relative}
+#e{font-size:clamp(34px,6vw,56px);font-weight:800;letter-spacing:.5px;text-shadow:0 0 24px var(--glow)}
+#sub{color:var(--mut);font-size:14px;margin-top:2px}
+#orbw{position:relative;width:min(56vw,320px,42vh);aspect-ratio:1;margin:18px 0}
+#orb{position:absolute;inset:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 35% 30%,#fff7df,var(--glow) 35%,var(--glow2) 75%,#7a2a10);box-shadow:0 0 60px 10px var(--glow2),0 0 140px 40px rgba(255,160,80,.25),inset -14px -18px 40px rgba(120,30,0,.45);animation:float 4s ease-in-out infinite;transition:transform .08s;touch-action:manipulation}
+body.awake #orb{background:radial-gradient(circle at 35% 30%,#fff,var(--glow) 35%,var(--glow2) 80%,#1c2a6a);box-shadow:0 0 60px 10px var(--glow2),0 0 140px 40px rgba(120,120,255,.3),inset -14px -18px 40px rgba(20,20,90,.45)}
+#orb:active{transform:scale(.93)}
+@keyframes float{50%{translate:0 -10px}}
+.eye{position:absolute;top:40%;width:13%;height:19%;background:#2a1208;border-radius:50%;animation:blink 5s infinite;overflow:hidden}
+.eye::after{content:"";position:absolute;left:calc(50% + var(--px,0px));top:calc(25% + var(--py,0px));width:38%;height:34%;background:#fff;border-radius:50%;translate:-50% 0}
+#e1{left:30%}#e2{right:30%}
+@keyframes blink{0%,94%,100%{scale:1 1}97%{scale:1 .08}}
+.mouth{position:absolute;left:44%;top:63%;width:12%;height:6%;border-bottom:4px solid #2a1208;border-radius:0 0 50% 50%}
+.cheek{position:absolute;top:58%;width:9%;height:6%;background:rgba(255,90,90,.35);border-radius:50%}
+#c1{left:20%}#c2{right:20%}
+#stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:13px;color:var(--mut)}
+#stats b{color:var(--tx)}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:5px 12px}
+.fl{position:fixed;pointer-events:none;font-weight:800;font-size:22px;color:#fff;text-shadow:0 0 10px var(--glow);animation:up .9s ease-out forwards;z-index:5}
+@keyframes up{to{transform:translateY(-80px);opacity:0}}
+#side{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;backdrop-filter:blur(8px);overflow:auto;min-height:0}
+#side h2{margin:2px 4px 10px;font-size:15px;color:var(--mut);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.up{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--tx);border-radius:14px;padding:10px;margin-bottom:8px;cursor:pointer;font:inherit;transition:.15s}
+.up:not(:disabled):hover{background:rgba(255,255,255,.1);border-color:var(--glow)}
+.up:disabled{opacity:.45;cursor:not-allowed}
+.up .ic{font-size:26px;width:40px;height:40px;display:grid;place-items:center;background:rgba(255,255,255,.06);border-radius:12px;flex:none}
+.up .nm{font-weight:700;font-size:14px}.up .ds{font-size:12px;color:var(--mut)}
+.up .pr{margin-left:auto;text-align:right;font-weight:700;font-size:14px;color:var(--glow);white-space:nowrap}.up .pr small{display:block;color:var(--mut);font-weight:400}
+#dlg{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));translate:-50% 0;width:min(620px,calc(100% - 24px));background:rgba(10,12,28,.92);border:1px solid var(--glow);border-radius:18px;padding:14px 16px;box-shadow:0 0 40px rgba(255,170,80,.25);z-index:10;display:none}
+#dlg.on{display:block;animation:pop .3s}
+@keyframes pop{from{transform:translateY(30px);opacity:0}}
+#who{font-weight:800;color:var(--glow);font-size:13px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+#txt{font-size:16px;line-height:1.5;min-height:48px}
+#btns{display:flex;gap:8px;margin-top:10px;justify-content:flex-end;flex-wrap:wrap}
+#btns button{background:linear-gradient(135deg,var(--glow),var(--glow2));border:0;color:#1a0b04;font:inherit;font-weight:800;border-radius:12px;padding:9px 16px;cursor:pointer}
+#btns button.alt{background:transparent;border:1px solid var(--glow);color:var(--glow)}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:20;transition:opacity 1.2s}
+body[data-t="1"]{--glow:#ff7ad9;--glow2:#7a5cff;--bg:#12051c}
+body[data-t="2"]{--glow:#6bffb8;--glow2:#1fa7ff;--bg:#03140f}
+#tools{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;z-index:6;display:flex;gap:6px}
+#tools button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:18px;cursor:pointer;color:var(--tx)}
+#toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;translate:-50% -160%;background:rgba(10,12,28,.95);border:1px solid var(--glow);border-radius:14px;padding:10px 16px;z-index:30;font-weight:700;transition:translate .4s;max-width:90%;text-align:center;pointer-events:none}
+#toast.show{translate:-50% 0}
+#achp{position:fixed;inset:0;z-index:25;background:rgba(5,6,16,.9);display:none;padding:70px 16px 16px;overflow:auto}
+#achp.on{display:block}
+#achp div{max-width:460px;margin:0 auto 8px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+#achp .lk{opacity:.4}
+#cmb{margin-top:8px;font-weight:800;color:var(--glow);transition:opacity .2s;opacity:0;height:20px}
+#nova{margin:6px 0;background:linear-gradient(135deg,var(--glow),var(--glow2));border:0;border-radius:99px;padding:8px 18px;font:inherit;font-weight:800;color:#1a0b04;cursor:pointer}
+#nova:disabled{opacity:.5;filter:grayscale(.5);cursor:default}
+#orb.nv{scale:1.06;filter:brightness(1.35)}
+body[data-t="3"]{--glow:#fff7c2;--glow2:#ff8bd6;--bg:#0b0a1f}
+#pets{animation:float 3s ease-in-out infinite}
+.blob{position:fixed;z-index:7;font-size:64px;cursor:pointer;filter:drop-shadow(0 0 14px #7a3cff);animation:wob 1s ease-in-out infinite;touch-action:manipulation}
+@keyframes wob{50%{transform:translate(14px,-12px) rotate(8deg) scale(1.1)}}
+#menu{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,rgba(20,25,60,.88),rgba(5,6,16,.96));padding:16px;overflow:auto}
+#menu.off{display:none}
+#mbox{width:min(400px,100%);text-align:center;margin:auto}
+#mt{font-size:clamp(32px,8vw,46px);font-weight:900;margin:14px 0 2px;text-shadow:0 0 28px var(--glow)}
+#ms{color:var(--mut);margin-bottom:14px}
+.morb{position:relative;width:150px;height:150px;margin:0 auto 6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7df,var(--glow) 35%,var(--glow2) 75%,#7a2a10);box-shadow:0 0 50px 8px var(--glow2),inset -10px -12px 28px rgba(120,30,0,.45);animation:float 3s ease-in-out infinite}
+.morb::before{content:"✨";position:absolute;top:-8px;right:-16px;font-size:26px;animation:blink 3s infinite}
+.morb::after{content:"⭐";position:absolute;left:-16px;bottom:8px;font-size:22px;animation:blink 4s infinite}
+.morb .l{left:30%}.morb .r{right:30%}.morb .cl{left:20%}.morb .cr{right:20%}
+.mb{display:block;width:100%;margin:8px 0;padding:13px;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font:inherit;font-weight:700;font-size:16px;cursor:pointer;transition:.15s;text-decoration:none}
+.mb:hover{border-color:var(--glow);background:rgba(255,255,255,.1)}
+.mb.pri{background:linear-gradient(135deg,var(--glow),var(--glow2));color:#1a0b04;border:0;font-size:19px;padding:15px}
+#mp{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin:8px 0}
+#mp textarea{width:100%;height:70px;background:rgba(0,0,0,.3);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:11px}
+.sp{display:flex;justify-content:space-between;align-items:center;padding:7px 2px}
+a.up{text-decoration:none}
+.note{font-size:12px;color:var(--mut);text-align:left;margin:6px 2px}
+#boss{position:fixed;top:60px;left:50%;translate:-50% 0;z-index:12;width:min(420px,92%);background:rgba(20,5,35,.93);border:1px solid #9b5cff;border-radius:14px;padding:8px 12px;text-align:center;font-weight:800;font-size:14px;box-shadow:0 0 30px #7a3cff}
+#bb{height:10px;background:#2a1448;border-radius:9px;margin-top:6px;overflow:hidden}
+#bi{display:block;height:100%;width:100%;background:linear-gradient(90deg,#9b5cff,#ff5c9b)}
+#wbar{width:200px;height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:2px 0 6px}
+#wbar i{display:block;height:100%;background:linear-gradient(90deg,#59d7ff,var(--glow))}
+#orb.cold{filter:saturate(.45) brightness(.8)}
+.si{width:26px;height:26px;display:block}
+.up .ic .si{width:30px;height:30px}
+#tools .si{width:22px;height:22px;margin:auto}
+#nova .si{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:4px}
+.mb .si{display:inline-block;width:20px;height:20px;vertical-align:-4px;margin-right:6px}
+#pets .si{display:inline-block;width:32px;height:32px;margin:0 3px}
+.blob .si{width:72px;height:72px}
+.bq{float:right;background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--glow);border-radius:9px;padding:2px 10px;font:inherit;font-weight:800;cursor:pointer}
+.up:not(:disabled){border-color:rgba(255,200,120,.3);box-shadow:0 0 16px -8px var(--glow)}
+.up:not(:disabled):active{transform:scale(.98)}
+.up .ic{background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.03))}
+#side{box-shadow:0 10px 40px -12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+body::before{content:"";position:fixed;inset:-20% -10% 45% -10%;background:linear-gradient(100deg,transparent 10%,rgba(80,255,190,.10) 35%,rgba(120,120,255,.15) 55%,transparent 80%);filter:blur(40px);animation:aur 14s ease-in-out infinite alternate;pointer-events:none;z-index:0}
+@keyframes aur{to{transform:translateX(12%) skewX(-8deg);opacity:.55}}
+#evt{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:12;background:linear-gradient(135deg,var(--glow),var(--glow2));color:#1a0b04;font-weight:800;border-radius:99px;padding:6px 14px;font-size:13px;box-shadow:0 0 20px var(--glow2)}
+.rip{position:fixed;width:18px;height:18px;border:2px solid var(--glow);border-radius:50%;translate:-50% -50%;pointer-events:none;z-index:4;animation:rip .5s ease-out forwards}
+@keyframes rip{to{width:130px;height:130px;opacity:0;border-width:1px}}
+#cut{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse at 50% 35%,rgba(20,25,70,.35),rgba(4,5,14,.88));overflow:hidden}
+#cut::before{content:"";position:absolute;inset:0;background:#05020c;opacity:0;transition:opacity 2s;pointer-events:none}
+#cut[data-s="1"]::before{opacity:.35}#cut[data-s="2"]::before{opacity:.8}#cut[data-s="3"]::before{opacity:.65}
+.cv{position:relative;flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+#cut .morb{transition:filter 1.6s,transform 1.6s;margin:0;z-index:2}
+#cut[data-s="2"] .morb,#cut[data-s="3"] .morb{filter:brightness(.35) saturate(.5);transform:scale(.7)}
+#cut[data-s="4"] .morb{filter:brightness(1.15);transform:scale(1.15)}
+.dk{position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#1a0a33,#05020c 70%);box-shadow:0 0 80px 20px #3a1a6a;opacity:0;transform:scale(.2);transition:opacity 2s,transform 4s ease-in;display:flex;gap:44px;align-items:center;justify-content:center}
+.dk i{width:22px;height:22px;border-radius:50%;background:#ff5c9b;box-shadow:0 0 18px 6px #ff5c9b}
+#cut[data-s="1"] .dk{opacity:1;transform:scale(1)}
+#cut[data-s="2"] .dk{opacity:1;transform:scale(3.2)}
+#ct{position:relative;max-width:560px;text-align:center;font-size:clamp(17px,4.4vw,22px);line-height:1.55;min-height:110px;text-shadow:0 2px 12px #000;animation:ctin 1s ease-out}
+@keyframes ctin{from{opacity:0;transform:translateY(12px)}}
+#cb{position:relative;display:flex;gap:10px;margin-top:12px}
+#cb button{border-radius:99px;padding:11px 22px;font:inherit;font-weight:800;cursor:pointer}
+#cn{background:linear-gradient(135deg,var(--glow),var(--glow2));border:0;color:#1a0b04}
+#cs{background:transparent;border:1px solid var(--line);color:var(--mut)}
+@media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow:auto}body{overflow:auto}#orbw{width:min(62vw,260px)}#side{max-height:none}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="flash"></div>
+<div id="tools"><button id="snd" title="Звук">🔊</button><button id="thm" title="Стиль">🎨</button><button id="achb" title="Достижения">🏆</button><button id="mnu" title="Меню">☰</button></div>
+<div id="boss" style="display:none"><div id="bt"></div><div id="bb"><i id="bi"></i></div></div>
+<div id="evt" style="display:none"></div>
+<div id="cut"><div class="cv"><div class="dk"><i></i><i></i></div><div class="morb"><div class="eye l"></div><div class="eye r"></div><div class="cheek cl"></div><div class="cheek cr"></div><div class="mouth"></div></div></div><div id="ct"></div><div id="cb"><button id="cs"></button><button id="cn"></button></div></div>
+<div id="toast"></div><div id="achp"></div>
+<div id="menu"><div id="mbox"><div class="morb"><div class="eye l"></div><div class="eye r"></div><div class="cheek cl"></div><div class="cheek cr"></div><div class="mouth"></div></div><div id="mt">Лумэ</div><div id="ms">Последний огонёк</div><div id="mm"></div></div></div>
+<div id="app">
+ <div id="main">
+  <div id="e">0</div>
+  <div id="sub">энергии света · <span id="cps">0</span>/сек</div>
+  <div id="orbw"><div id="orb"><div class="eye" id="e1"></div><div class="eye" id="e2"></div><div class="cheek" id="c1"></div><div class="cheek" id="c2"></div><div class="mouth"></div></div></div>
+  <div id="pets" style="font-size:26px;height:32px"></div><div id="cmb"></div><div id="wbar" title="Тепло Лумэ: клики греют, без них он мёрзнет"><i id="wi"></i></div><button id="nova" onclick="nova()">💥 Сверхновая</button>
+  <div id="stats"><span class="pill">За клик: <b id="cl">1</b></span><span class="pill">Всего света: <b id="tot">0</b></span><span class="pill" id="ch">Глава: <b id="chn">1</b></span></div>
+ </div>
+ <div id="side"><h2>Улучшения <button id="bq" class="bq">×1</button></h2><div id="ups"></div><h2 style="margin-top:14px">Артефакты и друзья</h2><div id="arts"></div><h2 style="margin-top:14px">Перерождение</h2><button class="up" id="pbtn"><div class="ic">🌌</div><div><div class="nm">Осколки снов</div><div class="ds" id="pd"></div></div></button><h2 style="margin-top:14px">Задания дня</h2><div id="qs"></div></div>
+</div>
+<div id="dlg"><div id="who"></div><div id="txt"></div><div id="btns"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+['gesturestart','gesturechange','gestureend','dblclick'].forEach(v=>document.addEventListener(v,e=>e.preventDefault(),{passive:false}));
+let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&!e.target.closest('textarea,a,button'))e.preventDefault();lt=n},{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+const svg=b=>`<svg class='si' viewBox='0 0 32 32'>${b}</svg>`;
+const IC={
+'🤲':`<path d='M5 18c0-4 3-6 6-6h10c3 0 6 2 6 6 0 5-5 9-11 9S5 23 5 18z' fill='#ffc86b'/><circle cx='16' cy='11' r='7' fill='#ff8a4c' opacity='.3'/><circle cx='16' cy='11' r='4.500' fill='#fff4cf'/><circle cx='16' cy='11' r='2' fill='#ff8a4c'/>`,
+'✨':`<ellipse cx='16' cy='13' rx='4' ry='7' fill='#3a3f6b'/><circle cx='16' cy='22' r='9' fill='#ffe27a' opacity='.25'/><ellipse cx='16' cy='21' rx='4.500' ry='5.500' fill='#ffe27a'/><ellipse cx='9' cy='11' rx='5' ry='2.500' fill='#bfe6ff' opacity='.85' transform='rotate(-30 9 11)'/><ellipse cx='23' cy='11' rx='5' ry='2.500' fill='#bfe6ff' opacity='.85' transform='rotate(30 23 11)'/>`,
+'🌙':`<path d='M20 3a11 11 0 1 0 9 16A9 9 0 0 1 20 3z' fill='#dfe6ff'/><path d='M5 29c0-5 2-8 5-9 3 1 5 4 5 9z' fill='#6bffb8'/><circle cx='10' cy='18' r='3.500' fill='#ff7ad9'/><circle cx='10' cy='18' r='1.300' fill='#ffe27a'/>`,
+'⚒':`<path d='M3 21h26l-4 4v4H7v-4z' fill='#5d6590'/><path d='M7 14h20c0 4-3 7-6 7H13c-4 0-6-3-6-7z' fill='#8f9bc8'/><path d='M16 1l2.500 6 6.500.6-5 4.200 1.600 6.300L16 14.500 10.400 18l1.600-6.300-5-4.200 6.500-.6z' fill='#ffc86b'/>`,
+'💫':`<path d='M16 29C5 21 3 13 8 9c3-3 7-1 8 2 1-3 5-5 8-2 5 4 3 12-8 20z' fill='#ff7ad9'/><ellipse cx='16' cy='16' rx='13' ry='4.500' fill='none' stroke='#59d7ff' stroke-width='2' transform='rotate(-28 16 16)'/><circle cx='11' cy='12' r='1.500' fill='#fff'/><circle cx='22' cy='20' r='1.200' fill='#fff'/>`,
+'🔮':`<circle cx='14' cy='14' r='9.500' fill='#bff3ff' stroke='#59d7ff' stroke-width='3'/><path d='M21 21l8 8' stroke='#ffc86b' stroke-width='4.500' stroke-linecap='round'/><path d='M8 12a7 7 0 0 1 6-5' stroke='#fff' stroke-width='2.200' fill='none' stroke-linecap='round'/>`,
+'🕯':`<rect x='11' y='14' width='10' height='15' rx='2.500' fill='#f4ead2'/><path d='M16 2c5 5 5 9 0 11-5-2-5-6 0-11z' fill='#ff8a4c'/><path d='M16 6c3 3 3 5 0 6-3-1-3-3 0-6z' fill='#ffe27a'/>`,
+'🗺':`<rect x='3' y='5' width='26' height='22' rx='5' fill='#2b3270'/><path d='M8 21l6-9 5 5 5-9' stroke='#ffc86b' stroke-width='1.600' fill='none'/><circle cx='8' cy='21' r='2.200' fill='#fff'/><circle cx='14' cy='12' r='2.200' fill='#fff'/><circle cx='19' cy='17' r='2.200' fill='#fff'/><circle cx='24' cy='8' r='2.200' fill='#ffe27a'/>`,
+'🖤':`<path d='M16 29C5 21 3 13 8 9c3-3 7-1 8 2 1-3 5-5 8-2 5 4 3 12-8 20z' fill='#2c1d57' stroke='#9b5cff' stroke-width='1.800'/><circle cx='12' cy='15' r='1.800' fill='#ff5c9b'/><circle cx='20' cy='15' r='1.800' fill='#ff5c9b'/>`,
+'🦊':`<path d='M3 5l8 5h10l8-5v12c0 7-6 12-13 12S3 24 3 17z' fill='#ff8a4c'/><path d='M9 20c3 6 11 6 14 0-4 1-10 1-14 0z' fill='#fff4e0'/><circle cx='11' cy='16' r='1.700' fill='#2a1208'/><circle cx='21' cy='16' r='1.700' fill='#2a1208'/><circle cx='16' cy='22' r='1.500' fill='#2a1208'/>`,
+'🦉':`<ellipse cx='16' cy='18' rx='11' ry='12' fill='#8a6fd6'/><path d='M6 7l5 6M26 7l-5 6' stroke='#8a6fd6' stroke-width='4.500' stroke-linecap='round'/><circle cx='11.500' cy='15' r='5' fill='#fff4cf'/><circle cx='20.500' cy='15' r='5' fill='#fff4cf'/><circle cx='11.500' cy='15' r='2.200' fill='#2a1208'/><circle cx='20.500' cy='15' r='2.200' fill='#2a1208'/><path d='M14 20h4l-2 3z' fill='#ffc86b'/>`,
+'🐲':`<path d='M3 21c0-9 6-15 15-15l4 3 7-2-2 8c1 8-5 15-13 15-6 0-11-3-11-9z' fill='#6bffb8'/><circle cx='21' cy='13' r='2' fill='#2a1208'/><path d='M23 21c-2 2-6 2-8 0' stroke='#1d6b4c' stroke-width='1.800' fill='none'/><path d='M9 8L7 3l6 2zM15 6l0-5 4 4z' fill='#ffc86b'/>`,
+'👆':`<circle cx='16' cy='16' r='13' fill='none' stroke='#ffc86b' stroke-width='1.500' opacity='.5'/><circle cx='16' cy='16' r='8' fill='none' stroke='#ffc86b' stroke-width='2' opacity='.8'/><path d='M13 8v12l-2-1.500c-1-1-3 0-2 2l4 7h9l2-8c.5-2-1-3-3-3-1-2-3-2-3 0V8c0-2-6-2-6 0z' fill='#ffe0b8' stroke='#ff8a4c' stroke-width='1.300'/>`,
+'🌠':`<path d='M2 8l14 8' stroke='#fff' stroke-width='2' opacity='.5' stroke-linecap='round'/><path d='M3 14l12 4' stroke='#fff' stroke-width='1.500' opacity='.35' stroke-linecap='round'/><path d='M21 7l3 6 6.500.8-4.800 4.400 1.300 6.400L21 21.500 15 25l1.300-6.400L11.500 14.200 18 13.400z' fill='#ffc86b'/>`,
+'🛒':`<path d='M3 6h5l3 14h14l3-11H9' fill='none' stroke='#59d7ff' stroke-width='2.800' stroke-linejoin='round' stroke-linecap='round'/><circle cx='13' cy='26' r='2.800' fill='#ffc86b'/><circle cx='23' cy='26' r='2.800' fill='#ffc86b'/>`,
+'🔊':`<path d='M4 12h5l8-7v22l-8-7H4z' fill='#eaf0ff'/><path d='M21 11c3 3 3 7 0 10M24 7c5 5 5 13 0 18' stroke='#eaf0ff' stroke-width='2.200' fill='none' stroke-linecap='round'/>`,
+'🔇':`<path d='M4 12h5l8-7v22l-8-7H4z' fill='#8f9bc8'/><path d='M22 12l7 8M29 12l-7 8' stroke='#ff7a9b' stroke-width='2.500' stroke-linecap='round'/>`,
+'🎨':`<path d='M16 3C8 3 2 9 2 16c0 8 6 13 13 13 3 0 4-3 2-5-2-3 0-5 3-5h6c3 0 5-2 5-5 0-7-6-11-15-11z' fill='#ffc86b'/><circle cx='9' cy='14' r='2.300' fill='#ff5c9b'/><circle cx='15' cy='9' r='2.300' fill='#59d7ff'/><circle cx='22' cy='11' r='2.300' fill='#6bffb8'/>`,
+'🏆':`<path d='M8 4h16v9c0 6-3.500 9-8 9s-8-3-8-9z' fill='#ffc86b'/><path d='M8 7H3c0 6 2 8 6 9M24 7h5c0 6-2 8-6 9' stroke='#ffc86b' stroke-width='2.200' fill='none'/><rect x='14' y='22' width='4' height='4' fill='#ff8a4c'/><rect x='9' y='26' width='14' height='3.500' rx='1.700' fill='#ff8a4c'/>`,
+'☰':`<path d='M6 9h20M6 16h20M6 23h20' stroke='#eaf0ff' stroke-width='3' stroke-linecap='round'/>`,
+'🌑':`<ellipse cx='16' cy='18' rx='13' ry='11' fill='#2a1448'/><path d='M5 14l-3-6 7 3zM12 8l1-6 4 5zM22 8l3-5 2 6z' fill='#2a1448'/><ellipse cx='16' cy='18' rx='13' ry='11' fill='none' stroke='#9b5cff' stroke-width='1.600'/><circle cx='11' cy='16' r='2.600' fill='#ff5c9b'/><circle cx='21' cy='16' r='2.600' fill='#ff5c9b'/><path d='M11 23q5 3 10 0' stroke='#ff5c9b' stroke-width='1.600' fill='none' stroke-linecap='round'/>`,
+'☕':`<path d='M5 11h17v9a8.500 8.500 0 0 1-17 0z' fill='#f4ead2'/><path d='M22 14h3a3.500 3.500 0 0 1 0 7h-3' stroke='#f4ead2' stroke-width='2.500' fill='none'/><path d='M9 3c-1 3 1 4 0 7M15 3c-1 3 1 4 0 7' stroke='#8f9bc8' stroke-width='1.700' fill='none' stroke-linecap='round'/>`,
+'🍪':`<circle cx='16' cy='16' r='13' fill='#d89a5b'/><circle cx='11' cy='12' r='2.200' fill='#5b3418'/><circle cx='21' cy='11' r='2.200' fill='#5b3418'/><circle cx='22' cy='20' r='2.200' fill='#5b3418'/><circle cx='12' cy='21' r='2.200' fill='#5b3418'/>`,
+'🌟':`<path d='M16 2l4 9 9.500 1-7 6.500 2 9.500L16 23l-8.500 5 2-9.500-7-6.500L12 11z' fill='#ffc86b'/><path d='M16 2l4 9-4 3-4-3z' fill='#fff1b8'/>`,
+'💛':`<path d='M16 29C5 21 3 13 8 9c3-3 7-1 8 2 1-3 5-5 8-2 5 4 3 12-8 20z' fill='#ffc86b'/><circle cx='11' cy='12' r='2' fill='#fff4cf'/>`,
+'💥':`<path d='M16 1l3.500 9 9-3.500-5.500 8 8.500 4-9 2 3.500 9-9-5-9 5 3.500-9-9-2 8.500-4-5.500-8 9 3.500z' fill='#ffc86b'/><circle cx='16' cy='16' r='5' fill='#fff4cf'/>`,
+'▶':`<path d='M8 4l20 12L8 28z' fill='#1a0b04'/>`,
+'💾':`<rect x='4' y='4' width='24' height='24' rx='4' fill='#59d7ff'/><rect x='10' y='4' width='12' height='9' fill='#eaf0ff'/><rect x='8' y='18' width='16' height='10' rx='2' fill='#1b2352'/>`,
+'⚙':`<g fill='#8f9bc8'><rect x='13' y='1' width='6' height='8'/><rect x='13' y='23' width='6' height='8'/><rect x='1' y='13' width='8' height='6'/><rect x='23' y='13' width='8' height='6'/></g><circle cx='16' cy='16' r='9' fill='#8f9bc8'/><circle cx='16' cy='16' r='4' fill='#1b2352'/>`,
+'🛍':`<path d='M5 11h22l-2 18H7z' fill='#ff7ad9'/><path d='M11 11V8a5 5 0 0 1 10 0v3' stroke='#ff7ad9' stroke-width='2.800' fill='none'/><circle cx='12' cy='15' r='1.400' fill='#fff'/><circle cx='20' cy='15' r='1.400' fill='#fff'/>`,
+'🌌':`<path d='M16 1l9 11-9 19L7 12z' fill='#b9a6ff'/><path d='M16 1l-4.500 11h9z' fill='#ece4ff'/><path d='M16 31L7 12h18z' fill='#7a5cff' opacity='.65'/>`};
+const RX=new RegExp('('+Object.keys(IC).join('|')+')\uFE0F?','g');
+const skh=t=>t.replace(RX,(m,k)=>svg(IC[k])),E=x=>IC[x.replace(/\uFE0F/g,'')]?svg(IC[x.replace(/\uFE0F/g,'')]):x,sk=(el,t)=>{if(el._t!==t){el._t=t;el.innerHTML=skh(t)}};
+let BQ=1;const costN=(i,n)=>{let t=0;for(let k=0;k<n;k++)t+=Math.floor(U[i].c*Math.pow(1.18,S.u[i]+k));return t};
+let S={e:0,t:0,u:[0,0,0,0,0],b:0,path:'',awake:0,clicks:0,stars:0,ach:[],th:0,mute:0,end:0,sh:0,run:0,ar:[0,0,0,0],burst:0,bcd:0,sd:0,q:{d:'',p:[0,0,0],c:[0,0,0]},pc:0,tru:0,bw:0,vo:1,mu:1,lg:'ru',dl:'',st:0,cs:0};
+try{const x=localStorage.getItem('lumi1');if(x)S=Object.assign(S,JSON.parse(x))}catch(e){}
+const U=[
+ {ic:'🤲',n:'Тёплые ладони',d:'+1 к силе клика',c:15,r:0,k:1},
+ {ic:'✨',n:'Светлячки',d:'+0.5 света в секунду',c:40,r:.5},
+ {ic:'🌙',n:'Лунный сад',d:'+5 света в секунду',c:300,r:5},
+ {ic:'⚒️',n:'Звёздная кузня',d:'+35 света в секунду',c:2400,r:35},
+ {ic:'💫',n:'Сердце галактики',d:'+280 света в секунду',c:20000,r:280},{ic:'🌠',n:'Кометный рой',d:'+1800 света в секунду',c:160000,r:1800},{ic:'🌌',n:'Колыбель вселенной',d:'+12000 света в секунду',c:1500000,r:12000}];
+const ST=[
+ {at:10,w:'???',t:'Тепло… Ты услышал меня? Я Лумэ — последний огонёк на этом небе. Каждый твой клик согревает меня. Не останавливайся, пожалуйста.'},
+ {at:200,w:'Лумэ',t:'Когда-то здесь горели тысячи звёзд. Потом пришла Тьма — и гасила их одну за другой. Остался только я. Но с каждым касанием я становлюсь ярче!'},
+ {at:2000,w:'Лумэ',t:'Постой… Я кое-что вспомнил. Тьма не злая. Она шептала мне: «Мне холодно». Она гасила звёзды, потому что хотела их тепла. Что нам делать?',ch:['Согреть Тьму','Дать отпор']},
+ {at:15000,w:'Тьма',t:'__PATH__'},
+ {at:80000,w:'Лумэ',t:'Теперь я понимаю. Я никогда не был звездой. Это ты — тот, кто спал. Тьма — твой сон, а я — твоё желание проснуться. Все эти клики… были твоим сердцем. Проснись.',fin:1},
+ {at:250000,w:'Лумэ',t:'Пробуждение — это не конец, а начало. Ты видел во сне так много звёзд, что мир снаружи стал светлее. Свети дальше. Скоро тебе придётся выбрать, где ты хочешь жить.'},
+ {at:800000,w:'Лумэ',t:'Пора решать. Здесь, во сне, у тебя есть друзья: я, Тьма и тысячи звёзд. Там — утро и обычная жизнь. Куда ты хочешь?',ch:['Остаться во сне','Открыть глаза'],end:1},
+ {at:800001,w:'Эпилог',t:'__END__'},
+ {at:5e6,w:'???',t:'Ты возвращался в этот сон снова и снова, и каждый раз он становился тёплее. Теперь я могу сказать правду: Лумэ, Тьма и ты — три огонька одного сердца. Мы не были врозь ни секунды. Спасибо, что не сдался. ✨ ИСТИННАЯ КОНЦОВКА. Открыта стиль-тема «Радуга» (кнопка 🎨).',fin:1,tr:1,need:()=>S.pc>=3}];
+const P={warm:'Ты… согрел меня? Никто раньше не делился светом. Я была одна так долго. Спасибо. Я больше не буду гасить звёзды.',fight:'Ты отогнал меня, но тень не исчезает от света. Она лишь прячется глубже. Я — это то, чего ты боишься в себе. Продолжай светить.'};
+const MU=()=>(1+.1*S.sh)*(evk=='gold'?3:1),mile=n=>Math.pow(2,Math.floor(n/25));
+const cl=()=>Math.max(1,Math.floor((1+S.u[0]*mile(S.u[0]))*MU()*(S.ar[0]?2:1)*(S.burst>0?7:1)));
+const cps=()=>{let s=0;for(let i=1;i<U.length;i++)s+=S.u[i]*mile(S.u[i])*U[i].r;return s*MU()*(S.ar[1]?1.5:1)*(.5+.5*warm/100)*(warm>=90?1.2:1)};
+const cost=i=>Math.floor(U[i].c*Math.pow(1.18,S.u[i]));
+const fmt=n=>{n=Math.floor(n);if(n<1e4)return n.toString();const a=['K','M','B','T'];let i=-1;while(n>=1000&&i<3){n/=1000;i++}return n.toFixed(n<10?2:1)+a[i]};
+function save(){if(window.nosave)return;S.ts=Date.now();try{localStorage.setItem('lumi1',JSON.stringify(S))}catch(e){}}
+// улучшения
+const ups=$('#ups');
+U.forEach((u,i)=>{const b=document.createElement('button');b.className='up';b.innerHTML=`<div class="ic">${E(u.ic)}</div><div><div class="nm">${u.n} <span class="ow" style="color:var(--mut)"></span></div><div class="ds">${u.d}</div></div><div class="pr"></div>`;b.onclick=()=>{const c=costN(i,BQ);if(S.e>=c){S.e-=c;S.u[i]+=BQ;qp(2);if(Math.floor(S.u[i]/25)>Math.floor((S.u[i]-BQ)/25))toast('⭐ '+U[i].n+': доход ×2!');sfx(300,.1,'square',.04);sfx(600,.12,'square',.04,.08);save()}};ups.appendChild(b);u.el=b});
+function ren(){
+ $('#e').textContent=fmt(S.e);$('#cps').textContent=cps().toFixed(1);$('#cl').textContent=cl();$('#tot').textContent=fmt(S.t);
+ $('#chn').textContent=Math.min(S.b+1,ST.length);
+ U.forEach((u,i)=>{const c=costN(i,BQ);u.el.disabled=S.e<c;const pe=u.el.querySelector('.pr'),pv=fmt(c);if(pe._v!==pv){pe._v=pv;pe.innerHTML=pv+'<small>свет</small>'}u.el.querySelector('.ow').textContent=S.u[i]?'×'+S.u[i]+(S.u[i]>=25?' ⭐×'+mile(S.u[i]):''):''});
+}
+// диалог
+let typing=null,cur=null;
+function show(i){const s=ST[i];cur=i;let t=s.t==='__PATH__'?(P[S.path]||P.warm):s.t==='__END__'?endTxt():s.t;const SS=LG=='en'?STE:LG=='uk'?STU:null;if(SS&&SS[i]){const v=SS[i];t=typeof v=='function'?v():v}
+ $('#who').textContent=s.w;$('#btns').innerHTML='';$('#txt').textContent='';$('#dlg').classList.add('on');sfx(880,.3,'sine',.06);sfx(1320,.4,'sine',.05,.12);speak(t);
+ let k=0;clearInterval(typing);typing=setInterval(()=>{k+=2;$('#txt').textContent=t.slice(0,k);if(k>=t.length){clearInterval(typing);btns(s)}},28);
+ $('#dlg').onclick=()=>{if(typing&&$('#txt').textContent.length<t.length){clearInterval(typing);$('#txt').textContent=t;btns(s)}};
+}
+function btns(s){const B=$('#btns');if(B.children.length)return;
+ const done=(p)=>{if(p)S.path=p;if(s.fin){S.awake=1;if(s.tr)S.tru=1;document.body.classList.add('awake');applyTheme();const f=$('#flash');f.style.opacity=1;setTimeout(()=>f.style.opacity=0,1200)}S.b=cur+1;cur=null;try{speechSynthesis.cancel()}catch(e){}$('#dlg').classList.remove('on');save()};
+ if(s.ch){s.ch.forEach((c,j)=>{const b=document.createElement('button');b.textContent=c;if(j)b.className='alt';b.onclick=()=>{if(s.end){S.end=j+1;done()}else done(j?'fight':'warm')};B.appendChild(b)})}
+ else{const b=document.createElement('button');b.textContent=s.fin?'Проснуться ☀️':'Дальше';b.onclick=()=>done();B.appendChild(b)}}
+function chk(){if(cur===null&&!menu&&S.b<ST.length&&S.t>=ST[S.b].at*3&&(!ST[S.b].need||ST[S.b].need()))show(S.b)}
+// клик
+const orb=$('#orb');
+function hit(ev){combo=Math.min(combo+1,50);warm=Math.min(100,warm+4);if(boss){boss.hp-=1;if(boss.hp<=0)endBoss(1)}cT=S.ar[6]?3:1.2;const crit=Math.random()<(S.ar[3]?.25:.08);const n=Math.floor(cl()*(1+Math.floor(combo/10)*.5)*(crit?5:1)),r=ev;S.e+=n;S.t+=n;S.clicks++;qp(0);if(crit)sfx(1200,.12,'square',.04);tap();vis(r);
+ const f=document.createElement('div');f.className='fl';f.textContent=(crit?'💥 ':'+')+n;f.style.left=(r.clientX-10+Math.random()*20)+'px';f.style.top=(r.clientY-30)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),900);
+ for(let i=0;i<9;i++)ps.push({x:r.clientX,y:r.clientY,vx:(Math.random()-.5)*6,vy:(Math.random()-.9)*6,l:1})}
+orb.addEventListener('pointerdown',hit);
+addEventListener('pointermove',e=>{const r=orb.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy)||1,m=Math.min(d,200)/200;
+ document.querySelectorAll('.eye').forEach(el=>{el.style.setProperty('--px',(dx/d*m*8)+'px');el.style.setProperty('--py',(dy/d*m*6)+'px')})});
+// фон
+const cv=$('#bg'),g=cv.getContext('2d');let W,H,st=[],ps=[];
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;st=Array.from({length:140},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.3,p:Math.random()*6,s:Math.random()*.15+.03,c:['#cfd8ff','#ffe7b0','#ffc2ea','#a9e6ff'][Math.floor(Math.random()*4)]}))}
+addEventListener('resize',rs);rs();
+function draw(t){g.clearRect(0,0,W,H);
+ st.forEach(s=>{s.y+=s.s;if(s.y>H)s.y=0;g.globalAlpha=.4+.6*Math.abs(Math.sin(t/900+s.p));g.fillStyle=s.c;g.beginPath();g.arc(s.x,s.y,s.r,0,6.3);g.fill();if(s.r>1.4){g.globalAlpha*=.22;g.beginPath();g.arc(s.x,s.y,s.r*3.2,0,6.3);g.fill()}});
+ g.globalAlpha=1;const col=COL;drawSh();
+ ps=ps.filter(p=>p.l>0);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.l-=.025;g.globalAlpha=Math.max(p.l,0);g.fillStyle=col;g.beginPath();g.arc(p.x,p.y,3*p.l+1,0,6.3);g.fill()});g.globalAlpha=1}
+let last=performance.now(),sv=0;
+function loop(t){const dt=menu?0:Math.min((t-last)/1000,.5);last=t;const a=cps()*dt;S.e+=a;S.t+=a;draw(t);ren();chk();S.run+=S.t-pt;pt=S.t;tick(dt);tick2(dt);nx-=dt;if(nx<=0&&!sh){spawn();nx=(S.ar[2]?12:25)+Math.random()*25}achk();sv+=dt;if(sv>5){sv=0;save()}requestAnimationFrame(loop)}
+let COL='#ffc86b',ac,sh=null,nx=12;
+function sfx(f,d=.1,ty='sine',v=.05,dl=0){if(S.mute)return;try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();const m=ac.createGain(),c=ac.createDynamicsCompressor(),dl2=ac.createDelay(),fb=ac.createGain(),lp=ac.createBiquadFilter();m.gain.value=.9;dl2.delayTime.value=.22;fb.gain.value=.3;lp.type='lowpass';lp.frequency.value=2600;m.connect(c);c.connect(ac.destination);m.connect(dl2);dl2.connect(lp);lp.connect(fb);fb.connect(dl2);lp.connect(c);ac.out=m}if(ac.state=='suspended')ac.resume();const t=ac.currentTime+dl,o=ac.createOscillator(),g=ac.createGain();o.type=(ty=='square'||ty=='sawtooth')?'triangle':ty;if(ty=='square'||ty=='sawtooth')v*=.7;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ac.out);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function applyTheme(){document.body.dataset.t=S.th;COL=S.th?['','#ff7ad9','#6bffb8','#fff7c2'][S.th]:(S.awake?'#b9a6ff':'#ffc86b')}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),3200)}
+function flt(x,y,t){const f=document.createElement('div');f.className='fl';f.textContent=t;f.style.left=x+'px';f.style.top=y+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),900)}
+function spawn(){const l=Math.random()<.5;sh={x:l?-30:W+30,y:Math.random()*H*.4+20,vx:(l?1:-1)*(3.2+Math.random()*1.5),vy:1.4+Math.random(),tr:[]};if(ev!='rain')toast('🌠 Падающая звезда! Поймай её кликом!')}
+function drawSh(){if(!sh)return;sh.x+=sh.vx;sh.y+=sh.vy;sh.tr.push([sh.x,sh.y]);if(sh.tr.length>24)sh.tr.shift();sh.tr.forEach((p,i)=>{g.globalAlpha=i/30;g.fillStyle='#fff';g.beginPath();g.arc(p[0],p[1],i/4+1,0,6.3);g.fill()});g.globalAlpha=1;g.shadowBlur=22;g.shadowColor=COL;g.fillStyle='#fff';g.beginPath();g.arc(sh.x,sh.y,8,0,6.3);g.fill();g.shadowBlur=0;if(sh.x<-60||sh.x>W+60||sh.y>H+60)sh=null}
+addEventListener('pointerdown',e=>{if(sh&&Math.hypot(e.clientX-sh.x,e.clientY-sh.y)<55){const b=Math.floor((60+cps()*40+S.run*.02)*(S.ar[2]?3:1));S.e+=b;S.t+=b;S.stars++;qp(1);flt(e.clientX,e.clientY,'🌠 +'+fmt(b));sfx(784,.15,'triangle',.07);sfx(1175,.2,'triangle',.07,.1);sfx(1568,.3,'triangle',.06,.2);for(let i=0;i<30;i++)ps.push({x:sh.x,y:sh.y,vx:(Math.random()-.5)*10,vy:(Math.random()-.7)*8,l:1});sh=null;save()}});
+function endTxt(){const E={1:'Ты решил остаться. Сон стал домом: Лумэ и Тьма сидят у костра, а звёзды зажигаются одна за другой — теперь навсегда.',2:'Ты открыл глаза. За окном настоящее утро, а на подоконнике тёплый отблеск, словно кто-то только что улыбнулся. Лумэ живёт в твоём сердце.'};return (S.path==='fight'?'Тьма больше не прячется: вы наконец договорились. ':'Тьма улыбается тебе — она давно уже не одна. ')+E[S.end||1]+' КОНЕЦ. Но копить свет можно дальше.'}
+const A=[
+{id:'a1',n:'Первое тепло',d:'сделай 100 кликов',f:()=>S.clicks>=100},
+{id:'a2',n:'Золотые пальцы',d:'сделай 1000 кликов',f:()=>S.clicks>=1000},
+{id:'a3',n:'Первая покупка',d:'купи любое улучшение',f:()=>S.u.some(x=>x)},
+{id:'a4',n:'Звездочёт',d:'поймай падающую звезду',f:()=>S.stars>=1},
+{id:'a5',n:'Охотник за кометами',d:'поймай 10 звёзд',f:()=>S.stars>=10},
+{id:'a6',n:'Выбор сердца',d:'сделай выбор в сюжете',f:()=>!!S.path},
+{id:'a7',n:'Миллионер света',d:'собери 1M света',f:()=>S.t>=1e6},
+{id:'a8',n:'Проснувшийся',d:'раскрой тайну Лумэ',f:()=>!!S.awake},
+{id:'a9',n:'Конец сказки',d:'дойди до эпилога',f:()=>S.b>=8},
+{id:'a10',n:'Новый круг',d:'соверши перерождение',f:()=>S.sh>0},
+{id:'a11',n:'Охотник на тьму',d:'прогони 5 теней',f:()=>S.sd>=5},
+{id:'a12',n:'Огненное комбо',d:'набери комбо 30',f:()=>combo>=30},
+{id:'a13',n:'Друг зверей',d:'приручи всех трёх питомцев',f:()=>S.ar[4]&&S.ar[5]&&S.ar[6]},
+{id:'a14',n:'Привычка',d:'выполни задание дня',f:()=>S.q.c.some(x=>x)},
+{id:'a15',n:'Истинный свет',d:'открой тайную концовку',f:()=>S.b>=9},
+{id:'a16',n:'Победитель затмения',d:'прогони босса Тьмы',f:()=>S.bw>=1}];
+function achk(){A.forEach(a=>{if(!S.ach.includes(a.id)&&a.f()){S.ach.push(a.id);toast('🏆 '+a.n+' — '+a.d);sfx(660,.15,'triangle',.06);sfx(990,.25,'triangle',.06,.12);save()}})}
+$('#achb').onclick=()=>{const p=$('#achp');p.innerHTML=A.map(a=>`<div class="${S.ach.includes(a.id)?'':'lk'}">${S.ach.includes(a.id)?'🏆':'🔒'} <b>${a.n}</b><br><small>${a.d}</small></div>`).join('');p.classList.add('on')};
+$('#achp').onclick=()=>$('#achp').classList.remove('on');
+$('#snd').onclick=()=>{S.mute=S.mute?0:1;$('#snd').textContent=S.mute?'🔇':'🔊';save();sfx(600,.1)};
+$('#thm').onclick=()=>{S.th=(S.th+1)%(S.tru?4:3);applyTheme();save();sfx(440,.15,'sine',.06)};
+let pt=S.t,combo=0,cT=0,bt=50,bl=null,pa=0,qt=0;
+const Q=[{ic:'👆',n:'Разогрев',d:'сделай 200 кликов',g:200},{ic:'🌠',n:'Ловец звёзд',d:'поймай 2 звезды',g:2},{ic:'🛒',n:'Шопоголик',d:'купи 5 улучшений (награда + осколок)',g:5}];
+function chkQ(){const d=new Date().toLocaleDateString('sv');if(S.q.d!==d)S.q={d,p:[0,0,0],c:[0,0,0]}}
+function qp(i){chkQ();S.q.p[i]++}
+Q.forEach((q,i)=>{const b=document.createElement('button');b.className='up';b.innerHTML=`<div class="ic">${E(q.ic)}</div><div><div class="nm">${q.n}</div><div class="ds">${q.d}</div></div><div class="pr"></div>`;b.onclick=()=>{chkQ();if(S.q.c[i]||S.q.p[i]<q.g)return;S.q.c[i]=1;const r=Math.floor(3000+cps()*300);S.e+=r;S.t+=r;if(i==2)S.sh++;toast('📜 Награда: +'+fmt(r)+(i==2?' и 1 осколок':''));sfx(700,.15,'triangle',.06);sfx(1050,.25,'triangle',.06,.1);save()};$('#qs').appendChild(b);q.el=b});
+const AR=[{ic:'🔮',n:'Хрустальная линза',d:'сила клика ×2',c:5000},{ic:'🕯️',n:'Вечный фитиль',d:'доход ×1.5',c:30000},{ic:'🗺️',n:'Карта созвездий',d:'звёзды чаще и бонус ×3',c:100000},{ic:'🖤',n:'Сердце Тьмы',d:'шанс крита 25%',c:400000},{ic:'🦊',n:'Искорка',d:'лисёнок кликает за тебя 3 раза в секунду',c:12000},{ic:'🦉',n:'Луна',d:'сова сама прогоняет теней',c:60000},{ic:'🐲',n:'Фитиль',d:'дракончик: комбо держится 3 секунды',c:250000}];
+AR.forEach((a,i)=>{const b=document.createElement('button');b.className='up';b.innerHTML=`<div class="ic">${E(a.ic)}</div><div><div class="nm">${a.n}</div><div class="ds">${a.d}</div></div><div class="pr"></div>`;b.onclick=()=>{if(!S.ar[i]&&S.e>=a.c){S.e-=a.c;S.ar[i]=1;sfx(500,.1,'square',.04);sfx(800,.2,'square',.04,.08);toast('✨ '+a.n);save()}};$('#arts').appendChild(b);a.el=b});
+function nova(){if(S.bcd>0)return;S.burst=8;S.bcd=85;const r=orb.getBoundingClientRect();for(let i=0;i<50;i++)ps.push({x:r.left+r.width/2,y:r.top+r.height/2,vx:(Math.random()-.5)*14,vy:(Math.random()-.5)*14,l:1});sfx(150,.4,'sawtooth',.06);sfx(900,.5,'sine',.06,.1);toast('💥 Сверхновая! Клики ×7 на 8 секунд')}
+function blob(){const d=document.createElement('div');d.className='blob';d.innerHTML=svg(IC['🌑']);d.style.left=(10+Math.random()*75)+'vw';d.style.top=(15+Math.random()*60)+'vh';document.body.appendChild(d);bl=d;toast('🌑 Тень хочет украсть свет! Кликни по ней!');const to=setTimeout(()=>{if(bl===d){const l=Math.floor(S.e*.12);S.e-=l;toast('Тень украла '+fmt(l)+' света…');d.remove();bl=null}},7000);d.onpointerdown=ev=>{ev.stopPropagation();clearTimeout(to);const b=Math.floor(100+cps()*20);S.e+=b;S.t+=b;S.sd++;flt(ev.clientX,ev.clientY,'🌑 +'+fmt(b));sfx(200,.2,'sawtooth',.05);d.remove();bl=null};if(S.ar[5])setTimeout(()=>{if(bl===d)d.onpointerdown({stopPropagation(){},clientX:innerWidth/2,clientY:innerHeight/3})},2500)}
+function tick(dt){cT-=dt;if(cT<=0)combo=0;if(S.burst>0)S.burst-=dt;if(S.bcd>0)S.bcd-=dt;
+ const c=$('#cmb');c.style.opacity=combo>=5?1:0;c.textContent='🔥 Комбо '+combo+' (+'+Math.floor(combo/10)*50+'%)';
+ const n=$('#nova');n.disabled=S.bcd>0;sk(n,S.burst>0?'💥 Активна '+Math.ceil(S.burst)+'с':S.bcd>0?'Перезарядка '+Math.ceil(S.bcd)+'с':'💥 Сверхновая ×7');orb.classList.toggle('nv',S.burst>0);
+ warm=Math.max(0,warm-dt*(2-(S.ar[4]?.7:0)-(S.ar[6]?.5:0)));$('#wi').style.width=warm+'%';orb.classList.toggle('cold',warm<20);
+ if(boss){boss.t-=dt;$('#bi').style.width=Math.max(0,boss.hp/boss.max*100)+'%';$('#bt').textContent='🌑 ЗАТМЕНИЕ · кликов: '+Math.max(0,Math.ceil(boss.hp))+' · '+Math.ceil(boss.t)+'с';if(boss.t<=0)endBoss(0)}else if(S.b>=4&&cur===null){bs-=dt;if(bs<=0)startBoss()}
+ if(S.ar[4]){const a=cl()*3*dt;S.e+=a;S.t+=a}
+ sk($('#pets'),(S.ar[4]?'🦊':'')+(S.ar[5]?'🦉':'')+(S.ar[6]?'🐲':''));sk($('#snd'),S.mute?'🔇':'🔊');
+ Q.forEach((q,i)=>{const p=Math.min(S.q.p[i],q.g);q.el.disabled=!!S.q.c[i]||p<q.g;q.el.querySelector('.pr').textContent=S.q.c[i]?'✓':p>=q.g?'Забрать':p+'/'+q.g});
+ if((qt-=dt)<0){qt=5;chkQ()}
+ AR.forEach((a,i)=>{a.el.disabled=!!S.ar[i]||S.e<a.c;a.el.querySelector('.pr').textContent=S.ar[i]?'✓':fmt(a.c)});
+ const g=Math.floor(Math.sqrt(S.run/60000));$('#pbtn').disabled=g<1;$('#pd').textContent=pa?'Нажми ещё раз для подтверждения':g<1?'Накопи ~60K света за круг':'+'+g+' осколков (сейчас ×'+(1+.1*S.sh).toFixed(1)+', каждый +10%)';
+ if(S.b>=3&&!bl){bt-=dt;if(bt<=0){blob();bt=30+Math.random()*25}}}
+$('#pbtn').onclick=()=>{const g=Math.floor(Math.sqrt(S.run/60000));if(g<1)return;if(!pa){pa=1;setTimeout(()=>pa=0,4000);return}pa=0;S.sh+=g;S.pc++;S.e=0;S.u=U.map(()=>0);S.run=0;toast('🌌 Перерождение! +'+g+' осколков снов');sfx(220,.6,'sine',.08);sfx(440,.6,'sine',.07,.15);sfx(880,.8,'sine',.06,.3);save()};
+$('#snd').textContent=S.mute?'🔇':'🔊';
+applyTheme();
+let menu=true,warm=60,boss=null,bs=200;
+function startBoss(){boss={hp:60+10*Math.min(S.pc,10),t:14};boss.max=boss.hp;$('#boss').style.display='block';sfx(110,.6,'sawtooth',.07);toast('🌑 ЗАТМЕНИЕ! Кликай по Лумэ — прогони Тьму!')}
+function endBoss(w){$('#boss').style.display='none';if(w){const r=Math.floor(cps()*150+4000*(S.pc+1));S.e+=r;S.t+=r;S.bw++;warm=100;toast('☀️ Затмение побеждено! +'+fmt(r)+' света');sfx(660,.2,'triangle',.07);sfx(990,.3,'triangle',.07,.15);sfx(1320,.4,'triangle',.06,.3)}else{const l=Math.floor(S.e*.15);S.e-=l;warm=0;toast('Тьма украла '+fmt(l)+' света, а Лумэ промёрз…');sfx(90,.6,'sawtooth',.07)}boss=null;bs=240+Math.random()*90;save()}
+const mm=$('#mm'),LINK='https://www.privat24.ua/send/lbz8g',setM=h=>{mm.innerHTML=skh(h)};
+function home(){const started=S.clicks>0||S.t>0;
+ setM(`<button class="mb pri" id="b1">▶ ${started?'Продолжить':'Играть'}</button><button class="mb" id="b2">💾 Сохранения</button><button class="mb" id="b3">⚙️ Настройки</button><button class="mb" id="b4">🛍️ Магазин</button><button class="mb" id="b5">🌙 Катсцена</button><a class="mb" href="${LINK}" target="_blank" rel="noopener">💛 Поддержать автора</a>`);
+ $('#b1').onclick=()=>{if(!S.cs&&!S.clicks){cut(1);return}menu=false;welcome();$('#menu').classList.add('off');sfx(660,.15,'triangle',.06)};
+ $('#b5').onclick=()=>cut(0);$('#b2').onclick=saves;$('#b3').onclick=sets;$('#b4').onclick=shop}
+function saves(){let rc=0;
+ setM(`<div id="mp"><div class="sp"><span>Света всего</span><b>${fmt(S.t)}</b></div><div class="sp"><span>Глава</span><b>${Math.min(S.b+1,ST.length)} / ${ST.length}</b></div><div class="sp"><span>Достижения</span><b>${S.ach.length} / ${A.length}</b></div><div class="sp"><span>Осколки снов</span><b>${S.sh}</b></div></div><button class="mb" id="s1">💾 Сохранить сейчас</button><div id="mp"><textarea id="ta" placeholder="Код сохранения"></textarea></div><button class="mb" id="s2">📤 Экспорт (скопировать код)</button><button class="mb" id="s3">📥 Импорт из кода</button><button class="mb" id="s4">🗑️ Сбросить прогресс</button><button class="mb" id="bk">← Назад</button>`);
+ $('#s1').onclick=()=>{save();$('#s1').textContent='✅ Сохранено!';sfx(700,.15,'triangle',.06)};
+ $('#s2').onclick=()=>{const c=btoa(JSON.stringify(S));$('#ta').value=c;try{navigator.clipboard.writeText(c)}catch(e){}$('#s2').textContent='📤 Код выше (скопирован)'};
+ $('#s3').onclick=()=>{try{const o=JSON.parse(atob($('#ta').value.trim()));S=Object.assign(S,o);save();location.reload()}catch(e){toast('Неверный код')}};
+ $('#s4').onclick=()=>{if(!rc){rc=1;$('#s4').textContent='⚠️ Точно? Нажми ещё раз';return}window.nosave=1;try{localStorage.removeItem('lumi1')}catch(e){}location.reload()};
+ $('#bk').onclick=home}
+function sets(){const th=['Золотой космос','Неон','Бирюза','Радуга'];
+ setM(`<div id="mp"><div class="sp"><span>Звук</span><button class="mb" style="width:auto;margin:0;padding:8px 14px" id="t1"></button></div><div class="sp"><span>Стиль</span><button class="mb" style="width:auto;margin:0;padding:8px 14px" id="t2"></button></div><div class="sp"><span>Озвучка</span><button class="mb" style="width:auto;margin:0;padding:8px 14px" id="t3"></button></div><div class="sp"><span>Музыка</span><button class="mb" style="width:auto;margin:0;padding:8px 14px" id="t4"></button></div><div class="sp"><span>Язык</span><button class="mb" style="width:auto;margin:0;padding:8px 14px" id="t5"></button></div></div><button class="mb" id="bk">← Назад</button>`);
+ const u=()=>{$('#t1').textContent=S.mute?'🔇 Выкл':'🔊 Вкл';$('#t2').textContent='🎨 '+th[S.th];$('#t3').textContent=S.vo?'Вкл':'Выкл';$('#t4').textContent=S.mu?'Вкл':'Выкл';$('#t5').textContent={ru:'Русский',uk:'Українська',en:'English'}[LG]};u();
+ $('#t1').onclick=()=>{S.mute=S.mute?0:1;$('#snd').textContent=S.mute?'🔇':'🔊';save();sfx(600,.1);u()};
+ $('#t3').onclick=()=>{S.vo=S.vo?0:1;if(S.vo)speak({ru:'Привет!',uk:'Привіт!',en:'Hello!'}[LG]);else try{speechSynthesis.cancel()}catch(e){}save();u()};$('#t4').onclick=()=>{S.mu=S.mu?0:1;save();u()};$('#t5').onclick=()=>{S.lg=LG=='ru'?'uk':LG=='uk'?'en':'ru';save();location.reload()};$('#t2').onclick=()=>{S.th=(S.th+1)%(S.tru?4:3);applyTheme();save();sfx(440,.15);u()};$('#bk').onclick=home}
+function shop(){
+ setM(`<a class="up" href="${LINK}" target="_blank" rel="noopener"><div class="ic">☕</div><div><div class="nm">Кофе для автора</div><div class="ds">чтобы писать новые главы</div></div></a><a class="up" href="${LINK}" target="_blank" rel="noopener"><div class="ic">🍪</div><div><div class="nm">Печенье для Лумэ</div><div class="ds">согреем огонёк вместе</div></div></a><a class="up" href="${LINK}" target="_blank" rel="noopener"><div class="ic">🌟</div><div><div class="nm">Звёздный набор</div><div class="ds">большое спасибо за игру</div></div></a><div class="note">Донат добровольный и ничего не меняет в игре — это просто «спасибо» 💛 Сумму выбираешь сам на странице оплаты.</div><button class="mb" id="bk">← Назад</button>`);
+ $('#bk').onclick=home}
+$('#mnu').onclick=()=>{menu=true;$('#menu').classList.remove('off');home()};
+home();
+const LG=S.lg||'ru';
+while(S.u.length<U.length)S.u.push(0);
+const PN=[0,2,4,7,9];
+function tap(){if(S.mute)return;const k=combo%15,f=392*Math.pow(2,(PN[k%5]+12*Math.floor(k/5))/12)*(1+(Math.random()-.5)*.004);sfx(f,.9,'sine',.08);sfx(f*2.01,.45,'sine',.028);sfx(f*3,.25,'sine',.012);sfx(f/2,.6,'sine',.03)}
+function speak(t){if(!S.vo||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),l=LG;u.lang={ru:'ru-RU',uk:'uk-UA',en:'en-US'}[l];const vs=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith(l));const v=vs.find(x=>/female|жен|milena|katya|lesya|google|alena|oksana|samantha|zira|aria|jenny|karen/i.test(x.name))||vs[0];if(v)u.voice=v;u.pitch=1.2;u.rate=.9;u.volume=.9;speechSynthesis.speak(u)}catch(e){}}
+let ev=null,evT=0,evN=150,er=0,mt=4,evk='';
+const EVS={gold:['Золотой час','доход и клики ×3'],rain:['Звездопад','лови звёзды!']};
+function tick2(dt){
+ if(S.mu&&!S.mute&&dt>0){mt-=dt;if(mt<=0){mt=2.2+Math.random()*2.5;const n=[262,294,330,392,440,523][Math.floor(Math.random()*6)];sfx(n,3,'sine',.02);sfx(n*1.5,3,'sine',.008,.1)}}
+ if(ev){evT-=dt;if(ev=='rain'){er-=dt;if(er<=0&&!sh){spawn();er=3}}$('#evt').textContent='⭐ '+EVS[ev][0]+' · '+Math.ceil(evT)+'с';if(evT<=0){ev=null;evk='';$('#evt').style.display='none'}}
+ else if(S.b>=1&&!boss&&cur===null&&dt>0){evN-=dt;if(evN<=0){ev=Math.random()<.5?'gold':'rain';evk=ev;evT=40;evN=180+Math.random()*120;er=1;$('#evt').style.display='block';toast('⭐ '+EVS[ev][0]+'! '+EVS[ev][1]);sfx(784,.2,'triangle',.07);sfx(1175,.3,'triangle',.07,.12)}}}
+function welcome(){const m=[];if(off){m.push('🌙 Пока тебя не было, Лумэ собрал '+fmt(off)+' света');off=0}
+ const d=new Date().toLocaleDateString('sv');if(S.dl!==d){const y=new Date(Date.now()-864e5).toLocaleDateString('sv');S.st=S.dl===y?S.st+1:1;S.dl=d;const r=Math.floor(2000*S.st+cps()*600);S.e+=r;S.t+=r;m.push('🎁 Ежедневный подарок: день '+S.st+' · +'+fmt(r))}
+ if(!S.clicks&&!m.length)m.push('Клики греют Лумэ. Без тепла доход падает вдвое!');if(m.length)toast(m.join(' · '));save()}
+const STU=['Тепло… Ти почув мене? Я Лумі — останній вогник на цьому небі. Кожен твій клік зігріває мене. Не зупиняйся, будь ласка.','Колись тут горіли тисячі зірок. Потім прийшла Пітьма — і гасила їх одну за одною. Лишився тільки я. Але з кожним дотиком я стаю яскравішим!','Стривай… Я дещо згадав. Пітьма не зла. Вона шепотіла мені: «Мені холодно». Вона гасила зірки, бо хотіла їхнього тепла. Що нам робити?',()=>S.path==='fight'?'Ти відігнав мене, але тінь не зникає від світла. Вона лише ховається глибше. Я — це те, чого ти боїшся в собі. Продовжуй світити.':'Ти… зігрів мене? Ніхто раніше не ділився світлом. Я була сама так довго. Дякую. Я більше не гаситиму зірки.','Тепер я розумію. Я ніколи не був зіркою. Це ти — той, хто спав. Пітьма — твій сон, а я — твоє бажання прокинутися. Усі ці кліки… були твоїм серцем. Прокидайся.','Пробудження — це не кінець, а початок. Ти бачив у сні стільки зірок, що світ назовні став світлішим. Світи далі. Скоро тобі доведеться обрати, де ти хочеш жити.','Час вирішувати. Тут, у сні, в тебе є друзі: я, Пітьма й тисячі зірок. Там — ранок і звичайне життя. Куди ти хочеш?',()=>(S.path==='fight'?'Пітьма більше не ховається: ви нарешті домовилися. ':'Пітьма усміхається тобі — вона давно вже не сама. ')+(S.end==2?'Ти розплющив очі. За вікном справжній ранок, а на підвіконні — теплий відблиск, ніби хтось щойно всміхнувся. Лумі живе у твоєму серці.':'Ти вирішив лишитися. Сон став домом: Лумі й Пітьма сидять біля вогнища, а зірки запалюються одна за одною — тепер назавжди.')+' КІНЕЦЬ. Але збирати світло можна й далі.','Ти повертався в цей сон знову і знову, і щоразу він ставав теплішим. Тепер я можу сказати правду: Лумі, Пітьма і ти — три вогники одного серця. Ми не були нарізно жодної секунди. Дякую, що не здався. ✨ СПРАВЖНЯ КІНЦІВКА. Відкрито тему «Веселка» (кнопка 🎨).'];
+const DT=`энергии света ·=>енергії світла ·
+За клик:=>За клік:
+Всего света:=>Усього світла:
+Глава:=>Розділ:
+Улучшения=>Покращення
+Артефакты и друзья=>Артефакти та друзі
+Перерождение=>Переродження
+Осколки снов=>Уламки снів
+Задания дня=>Завдання дня
+Последний огонёк=>Останній вогник
+Лумэ=>Лумі
+Тёплые ладони=>Теплі долоні
+Светлячки=>Світлячки
+Лунный сад=>Місячний сад
+Звёздная кузня=>Зоряна кузня
+Сердце галактики=>Серце галактики
+Кометный рой=>Кометний рій
+Колыбель вселенной=>Колиска всесвіту
++1 к силе клика=>+1 до сили кліку
+света в секунду=>світла за секунду
+Хрустальная линза=>Кришталева лінза
+сила клика ×2=>сила кліку ×2
+Вечный фитиль=>Вічний гніт
+доход ×1.5=>дохід ×1.5
+Карта созвездий=>Карта сузір’їв
+звёзды чаще и бонус ×3=>зірки частіше та бонус ×3
+Сердце Тьмы=>Серце Пітьми
+шанс крита 25%=>шанс криту 25%
+Искорка=>Іскорка
+лисёнок кликает за тебя 3 раза в секунду=>лисеня клікає за тебе 3 рази на секунду
+сова сама прогоняет теней=>сова сама проганяє тіней
+Фитиль=>Гніт
+дракончик: комбо держится 3 секунды=>дракончик: комбо тримається 3 секунди
+Разогрев=>Розігрів
+сделай 200 кликов=>зроби 200 кліків
+Ловец звёзд=>Ловець зірок
+поймай 2 звезды=>впіймай 2 зорі
+Шопоголик=>Шопоголік
+купи 5 улучшений (награда + осколок)=>купи 5 покращень (нагорода + уламок)
+Забрать=>Забрати
+Играть=>Грати
+Продолжить=>Продовжити
+Сохранения=>Збереження
+Настройки=>Налаштування
+Поддержать автора=>Підтримати автора
+Сохранить сейчас=>Зберегти зараз
+Сохранено!=>Збережено!
+Экспорт (скопировать код)=>Експорт (скопіювати код)
+Код выше (скопирован)=>Код вище (скопійовано)
+Импорт из кода=>Імпорт із коду
+Сбросить прогресс=>Скинути прогрес
+Точно? Нажми ещё раз=>Точно? Натисни ще раз
+Света всего=>Світла всього
+Достижения=>Досягнення
+Озвучка=>Озвучення
+Музыка=>Музика
+Язык=>Мова
+Вкл=>Увімк
+Выкл=>Вимк
+Золотой космос=>Золотий космос
+Бирюза=>Бірюза
+Радуга=>Веселка
+Кофе для автора=>Кава для автора
+чтобы писать новые главы=>щоб писати нові розділи
+Печенье для Лумэ=>Печиво для Лумі
+согреем огонёк вместе=>зігріємо вогник разом
+Звёздный набор=>Зоряний набір
+большое спасибо за игру=>величезне дякую за гру
+Донат добровольный и ничего не меняет в игре — это просто «спасибо»=>Донат добровільний і нічого не змінює в грі — це просто «дякую»
+Сумму выбираешь сам на странице оплаты.=>Суму обираєш сам на сторінці оплати.
+Сверхновая=>Наднова
+Накопи ~60K света за круг=>Накопичуй ~60K світла за коло
+осколков снов=>уламків снів
+осколков=>уламків
+сейчас=>зараз
+каждый=>кожен
+Нажми ещё раз для подтверждения=>Натисни ще раз для підтвердження
+ЗАТМЕНИЕ · кликов:=>ЗАТЕМНЕННЯ · кліків:
+ЗАТМЕНИЕ! Кликай по Лумэ — прогони Тьму!=>ЗАТЕМНЕННЯ! Клікай по Лумі — прожени Пітьму!
+Падающая звезда! Поймай её кликом!=>Падаюча зірка! Впіймай її кліком!
+Тень хочет украсть свет! Кликни по ней!=>Тінь хоче вкрасти світло! Клікни по ній!
+Тень украла=>Тінь вкрала
+Награда:=>Нагорода:
+и 1 осколок=>і 1 уламок
+Перерождение! +=>Переродження! +
+Затмение побеждено!=>Затемнення переможено!
+Тьма украла=>Пітьма вкрала
+а Лумэ промёрз…=>а Лумі змерз…
+Сверхновая! Клики ×7 на 8 секунд=>Наднова! Кліки ×7 на 8 секунд
+Пока тебя не было, Лумэ собрал=>Поки тебе не було, Лумі зібрав
+Клики греют Лумэ. Без тепла доход падает вдвое!=>Кліки гріють Лумі. Без тепла дохід падає вдвічі!
+доход ×2!=>дохід ×2!
+Неверный код=>Невірний код
+Проснуться=>Прокинутися
+Дальше=>Далі
+Ежедневный подарок: день=>Щоденний подарунок: день
+Золотой час=>Золота година
+Звездопад=>Зорепад
+доход и клики ×3=>дохід і кліки ×3
+лови звёзды!=>лови зорі!
+Согреть Тьму=>Зігріти Пітьму
+Дать отпор=>Дати відсіч
+Остаться во сне=>Лишитися у сні
+Открыть глаза=>Розплющити очі
+света=>світла
+свет=>світло`;
+function vis(e){try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}const r=document.createElement('div');r.className='rip';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.appendChild(r);setTimeout(()=>r.remove(),520);try{orb.animate([{scale:1},{scale:.95,offset:.25},{scale:1.04,offset:.6},{scale:1}],{duration:280,easing:'ease-out'})}catch(x){}}
+const STE=['Warmth… Did you hear me? I am Lumi — the last little flame in this sky. Every tap warms me. Please, don’t stop.','Once, thousands of stars burned here. Then the Darkness came and put them out, one by one. Only I was left. But with every touch I grow brighter!','Wait… I remembered something. The Darkness isn’t evil. It whispered to me: “I’m cold.” It put out the stars because it wanted their warmth. What should we do?',()=>S.path==='fight'?'You drove me away, but a shadow doesn’t vanish in the light. It only hides deeper. I am what you fear in yourself. Keep shining.':'You… warmed me? No one ever shared light with me before. I was alone for so long. Thank you. I won’t put out the stars anymore.','Now I understand. I was never a star. You are the one who was sleeping. The Darkness is your dream, and I am your wish to wake up. All those taps… were your heartbeat. Wake up.','Waking up is not the end, but the beginning. You saw so many stars in your dream that the world outside became brighter. Keep shining. Soon you will have to choose where you want to live.','Time to decide. Here, in the dream, you have friends: me, the Darkness and a thousand stars. There — morning and ordinary life. Where do you want to go?',()=>(S.path==='fight'?'The Darkness no longer hides: you have finally made peace. ':'The Darkness smiles at you — it has not been alone for a long time. ')+(S.end==2?'You opened your eyes. Outside the window it is real morning, and on the windowsill lies a warm glow, as if someone had just smiled. Lumi lives in your heart.':'You chose to stay. The dream became a home: Lumi and the Darkness sit by the fire while stars light up one by one — now forever.')+' THE END. But you can keep collecting light.','You returned to this dream again and again, and each time it grew warmer. Now I can tell you the truth: Lumi, the Darkness and you are three little flames of one heart. We were never apart, not for a second. Thank you for not giving up. ✨ TRUE ENDING. The “Rainbow” theme is unlocked (🎨 button).'];
+const DTE=`энергии света ·=>light energy ·
+За клик:=>Per tap:
+Всего света:=>Total light:
+Глава:=>Chapter:
+Улучшения=>Upgrades
+Артефакты и друзья=>Artifacts & friends
+Перерождение=>Rebirth
+Осколки снов=>Dream shards
+Задания дня=>Daily quests
+Последний огонёк=>The Last Little Flame
+Лумэ=>Lumi
+Тёплые ладони=>Warm Palms
+Светлячки=>Fireflies
+Лунный сад=>Moon Garden
+Звёздная кузня=>Star Forge
+Сердце галактики=>Galaxy Heart
+Кометный рой=>Comet Swarm
+Колыбель вселенной=>Cradle of the Universe
++1 к силе клика=>+1 tap power
+света в секунду=>light per second
+Хрустальная линза=>Crystal Lens
+сила клика ×2=>tap power ×2
+Вечный фитиль=>Eternal Wick
+доход ×1.5=>income ×1.5
+Карта созвездий=>Star Map
+звёзды чаще и бонус ×3=>more stars and ×3 bonus
+Сердце Тьмы=>Heart of Darkness
+шанс крита 25%=>25% crit chance
+Искорка=>Sparky
+лисёнок кликает за тебя 3 раза в секунду=>a fox cub taps for you 3 times a second
+сова сама прогоняет теней=>the owl chases shadows away
+Фитиль=>Ember
+дракончик: комбо держится 3 секунды=>little dragon: combo lasts 3 seconds
+Разогрев=>Warm-up
+сделай 200 кликов=>make 200 taps
+Ловец звёзд=>Star Catcher
+поймай 2 звезды=>catch 2 stars
+Шопоголик=>Shopaholic
+купи 5 улучшений (награда + осколок)=>buy 5 upgrades (reward + shard)
+Забрать=>Claim
+Играть=>Play
+Продолжить=>Continue
+Сохранения=>Saves
+Настройки=>Settings
+Магазин=>Shop
+Поддержать автора=>Support the author
+Назад=>Back
+Сохранить сейчас=>Save now
+Сохранено!=>Saved!
+Экспорт (скопировать код)=>Export (copy code)
+Код выше (скопирован)=>Code above (copied)
+Импорт из кода=>Import from code
+Сбросить прогресс=>Reset progress
+Точно? Нажми ещё раз=>Sure? Tap again
+Света всего=>Total light
+Достижения=>Achievements
+Озвучка=>Voice
+Музыка=>Music
+Язык=>Language
+Звук=>Sound
+Стиль=>Style
+Вкл=>On
+Выкл=>Off
+Золотой космос=>Golden space
+Неон=>Neon
+Бирюза=>Turquoise
+Радуга=>Rainbow
+Кофе для автора=>Coffee for the author
+чтобы писать новые главы=>to write new chapters
+Печенье для Лумэ=>A cookie for Lumi
+согреем огонёк вместе=>let’s warm the flame together
+Звёздный набор=>Star pack
+большое спасибо за игру=>big thanks for playing
+Донат добровольный и ничего не меняет в игре — это просто «спасибо»=>Donations are voluntary and change nothing in the game — just a heartfelt “thank you”
+Сумму выбираешь сам на странице оплаты.=>You choose the amount on the payment page.
+Сверхновая=>Supernova
+Накопи ~60K света за круг=>Gather ~60K light in a run
+осколков снов=>dream shards
+осколков=>shards
+сейчас=>now
+каждый=>each
+Нажми ещё раз для подтверждения=>Tap again to confirm
+ЗАТМЕНИЕ · кликов:=>ECLIPSE · taps:
+ЗАТМЕНИЕ! Кликай по Лумэ — прогони Тьму!=>ECLIPSE! Tap Lumi — drive the Darkness away!
+Падающая звезда! Поймай её кликом!=>Shooting star! Tap it to catch it!
+Тень хочет украсть свет! Кликни по ней!=>A shadow wants to steal your light! Tap it!
+Тень украла=>The shadow stole
+Награда:=>Reward:
+и 1 осколок=>and 1 shard
+Перерождение! +=>Rebirth! +
+Затмение побеждено!=>Eclipse defeated!
+Тьма украла=>The Darkness stole
+а Лумэ промёрз…=>and Lumi froze…
+Сверхновая! Клики ×7 на 8 секунд=>Supernova! Taps ×7 for 8 seconds
+Пока тебя не было, Лумэ собрал=>While you were away, Lumi gathered
+Клики греют Лумэ. Без тепла доход падает вдвое!=>Taps warm Lumi. Without warmth, income halves!
+доход ×2!=>income ×2!
+Неверный код=>Invalid code
+Проснуться=>Wake up
+Дальше=>Next
+Ежедневный подарок: день=>Daily gift: day
+Золотой час=>Golden Hour
+Звездопад=>Star Shower
+доход и клики ×3=>income and taps ×3
+лови звёзды!=>catch the stars!
+Согреть Тьму=>Warm the Darkness
+Дать отпор=>Fight back
+Остаться во сне=>Stay in the dream
+Открыть глаза=>Open your eyes
+Катсцена=>Cutscene
+света=>light
+свет=>light`;
+const DD=(LG=='en'?DTE:DT).split('\n').map(l=>l.split('=>')).filter(a=>a[1]).sort((a,b)=>b[0].length-a[0].length);
+const tr=s=>{for(const[a,b]of DD)if(s.includes(a))s=s.split(a).join(b);return s};
+if(LG!='ru'){const fx=n=>{const v=n.nodeValue;if(/[А-Яа-яЁё]/.test(v)){const w=tr(v);if(w!==v)n.nodeValue=w}};const walk=r=>{if(r.nodeType==3)return fx(r);const tw=document.createTreeWalker(r,4);let n;while(n=tw.nextNode())fx(n)};new MutationObserver(ms=>{for(const m of ms){if(m.type=='characterData')fx(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{subtree:true,childList:true,characterData:true});walk(document.body);document.documentElement.lang=LG}
+const CUT={ru:['Когда-то небо было полно звёзд. Среди них жил маленький огонёк по имени Лумэ. Он согревал каждую звезду — и никто не чувствовал себя одиноким.','Но однажды пришла Тьма. Она была холодной и голодной. Там, где она проходила, звёзды гасли одна за другой.','Тьма поглотила всё небо. Лумэ спрятался в самом дальнем уголке ночи — и его свет почти погас.','Но огонёк помнит старую тайну: пока кто-то согревает его, он может разгореться снова. Одно касание — одна искорка тепла.','И тогда Лумэ услышал тебя. Помоги ему: тапай, копи свет и верни звёзды на небо. Только ты можешь это сделать.'],uk:['Колись небо було повне зірок. Серед них жив маленький вогник на ім’я Лумі. Він зігрівав кожну зірку — і ніхто не почувався самотнім.','Але одного разу прийшла Пітьма. Вона була холодна й голодна. Там, де вона проходила, зірки гасли одна за одною.','Пітьма поглинула все небо. Лумі сховався в найдальшому куточку ночі — і його світло ледь не згасло.','Та вогник пам’ятає давню таємницю: доки хтось зігріває його, він може розгорітися знову. Один дотик — одна іскорка тепла.','І тоді Лумі почув тебе. Допоможи йому: тапай, збирай світло й поверни зірки на небо. Лише ти можеш це зробити.'],en:['Long ago, the sky was full of stars. Among them lived a little flame named Lumi. It warmed every star, and no one ever felt alone.','But one day the Darkness came. It was cold and hungry. Wherever it passed, the stars went out, one by one.','The Darkness swallowed the whole sky. Lumi hid in the farthest corner of the night, and its light almost faded away.','But the little flame remembers an old secret: as long as someone keeps it warm, it can glow again. One touch, one spark of warmth.','And then Lumi heard you. Help it: tap, gather light and bring the stars back to the sky. Only you can do it.']};
+const CB={ru:['Пропустить','Дальше','Начать игру'],uk:['Пропустити','Далі','Почати гру'],en:['Skip','Next','Start the game']};
+function cut(auto){let i=0;const el=$('#cut'),T=CUT[LG],N=T.length,B=CB[LG];el.style.display='flex';
+ const go=()=>{el.dataset.s=i;const t=$('#ct');t.style.animation='none';t.offsetWidth;t.style.animation='';t.textContent=T[i];$('#cs').textContent=B[0];$('#cn').textContent=i==N-1?B[2]:B[1];speak(T[i])};
+ const end=()=>{try{speechSynthesis.cancel()}catch(e){}el.style.display='none';if(auto){S.cs=1;save();$('#b1').click()}};
+ $('#cn').onclick=()=>{if(i<N-1){i++;go();sfx(440+i*110,.9,'sine',.05)}else end()};$('#cs').onclick=end;go()}
+let off=0;if(S.ts){const s=Math.min((Date.now()-S.ts)/1000,7200);if(s>60)off=Math.floor(cps()*s*.3)}if(off){S.e+=off;S.t+=off}
+addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
+$('#bq').onclick=()=>{BQ=BQ==1?10:BQ==10?25:1;$('#bq').textContent='×'+BQ};
+['#thm','#achb','#mnu'].forEach(s=>{const e=$(s);sk(e,e.textContent)});sk($('#pbtn .ic'),'🌌');
+if(S.awake)document.body.classList.add('awake');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
