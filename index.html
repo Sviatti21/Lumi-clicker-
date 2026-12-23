@@ -185,6 +185,21 @@ body.awake{--deep:#1c2a6a}
 @keyframes lid{0%,91%,100%{transform:translateY(-80%)}95%{transform:translateY(2%)}}
 .cheek{filter:blur(4px);background:rgba(255,90,90,.4);z-index:1}
 .mouth{z-index:1;border-bottom-color:#6b2410;opacity:.85;box-shadow:0 2px 0 rgba(255,220,180,.25)}
+#orb,.morb,body.awake #orb,body.awake .morb{box-shadow:0 10px 26px rgba(0,0,0,.5),inset -18px -24px 46px color-mix(in srgb,var(--deep) 70%,#000),inset 12px 14px 30px rgba(255,255,255,.32),inset 0 0 0 2px rgba(255,255,255,.14)}
+.morb::before,.morb::after{display:none}
+#side{background:linear-gradient(180deg,rgba(28,32,66,.78),rgba(14,16,38,.82));border:1px solid rgba(160,180,255,.22);border-radius:20px}
+#side::-webkit-scrollbar{width:6px}#side::-webkit-scrollbar-thumb{background:rgba(160,180,255,.3);border-radius:9px}
+#side h2{display:flex;align-items:center;gap:8px;color:var(--glow);font-size:13px}
+#side h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(160,180,255,.3),transparent)}
+#side h2 .bq{order:3}
+.up{position:relative;overflow:hidden;border-radius:16px;background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
+.up::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--p,0)*100%);background:linear-gradient(90deg,var(--glow2),var(--glow));opacity:.85;transition:width .2s}
+.up:not(:disabled):hover{transform:translateY(-1px)}
+#e{background:linear-gradient(180deg,#fff,var(--glow));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5))}
+.pill{background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.02));backdrop-filter:blur(6px)}
+.mb{border-radius:18px;background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.03))}.mb:hover{transform:translateY(-2px)}
+.cst{font-size:22px;font-weight:900;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#fff7c2,#ffc86b);color:#3a1a00;box-shadow:0 0 20px #ffc86b;filter:none}
+.cst.ok{opacity:.35;pointer-events:none}
 @media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow:auto}body{overflow:auto}#orbw{width:min(62vw,260px)}#side{max-height:none}}
 </style>
 </head>
@@ -248,7 +263,7 @@ const IC={
 '🌌':`<path d='M16 1l9 11-9 19L7 12z' fill='#b9a6ff'/><path d='M16 1l-4.500 11h9z' fill='#ece4ff'/><path d='M16 31L7 12h18z' fill='#7a5cff' opacity='.65'/>`};
 const RX=new RegExp('('+Object.keys(IC).join('|')+')\uFE0F?','g');
 const skh=t=>t.replace(RX,(m,k)=>svg(IC[k])),E=x=>IC[x.replace(/\uFE0F/g,'')]?svg(IC[x.replace(/\uFE0F/g,'')]):x,sk=(el,t)=>{if(el._t!==t){el._t=t;el.innerHTML=skh(t)}};
-let BQ=1;const qty=i=>{if(BQ)return BQ;let n=0,t=0;while(n<500){const c=Math.floor(U[i].c*Math.pow(1.18,S.u[i]+n));if(t+c>S.e)break;t+=c;n++}return Math.max(n,1)};const costN=(i,n)=>{let t=0;for(let k=0;k<n;k++)t+=Math.floor(U[i].c*Math.pow(1.18,S.u[i]+k));return t};
+let BQ=1;const qty=i=>{if(BQ)return BQ;let n=0,t=0;while(n<500){const c=Math.floor(U[i].c*Math.pow(1.2,S.u[i]+n));if(t+c>S.e)break;t+=c;n++}return Math.max(n,1)};const costN=(i,n)=>{let t=0;for(let k=0;k<n;k++)t+=Math.floor(U[i].c*Math.pow(1.2,S.u[i]+k));return t};
 let S={e:0,t:0,u:[0,0,0,0,0],b:0,path:'',awake:0,clicks:0,stars:0,ach:[],th:0,mute:0,end:0,sh:0,run:0,ar:[0,0,0,0],burst:0,bcd:0,sd:0,q:{d:'',p:[0,0,0,0,0,0],c:[0,0,0,0,0,0]},pc:0,tru:0,bw:0,vo:1,mu:1,lg:'ru',dl:'',st:0,cs:0,ec:0,pf:0,sp:0};
 try{const x=localStorage.getItem('lumi1');if(x)S=Object.assign(S,JSON.parse(x))}catch(e){}
 const U=[
@@ -270,8 +285,8 @@ const ST=[
 const P={warm:'Ты… согрел меня? Никто раньше не делился светом. Я была одна так долго. Спасибо. Я больше не буду гасить звёзды.',fight:'Ты отогнал меня, но тень не исчезает от света. Она лишь прячется глубже. Я — это то, чего ты боишься в себе. Продолжай светить.'};
 const MU=()=>(1+.1*S.sh)*(evk=='gold'?3:1),mile=n=>Math.pow(2,Math.floor(n/25));
 const cl=()=>Math.max(1,Math.floor((1+S.u[0]*mile(S.u[0]))*MU()*(S.ar[0]?2:1)*(S.burst>0?7:1)));
-const cps=()=>{let s=0;for(let i=1;i<U.length;i++)s+=S.u[i]*mile(S.u[i])*U[i].r;return s*MU()*(S.ar[1]?1.5:1)*(.5+.5*warm/100)*(warm>=90?1.2:1)};
-const cost=i=>Math.floor(U[i].c*Math.pow(1.18,S.u[i]));
+const cps=()=>{let s=0;for(let i=1;i<U.length;i++)s+=S.u[i]*mile(S.u[i])*U[i].r;return s*MU()*(S.ar[1]?1.5:1)*(.35+.65*warm/100)*(warm>=90?1.2:1)};
+const cost=i=>Math.floor(U[i].c*Math.pow(1.2,S.u[i]));
 const fmt=n=>{n=Math.floor(n);if(n<1e4)return n.toString();const a=['K','M','B','T'];let i=-1;while(n>=1000&&i<3){n/=1000;i++}return n.toFixed(n<10?2:1)+a[i]};
 function save(){if(window.nosave)return;S.ts=Date.now();try{localStorage.setItem('lumi1',JSON.stringify(S))}catch(e){}}
 // улучшения
@@ -280,11 +295,11 @@ U.forEach((u,i)=>{const b=document.createElement('button');b.className='up';b.in
 function ren(){
  $('#e').textContent=fmt(S.e);$('#cps').textContent=cps().toFixed(1);$('#cl').textContent=cl();$('#tot').textContent=fmt(S.t);
  $('#chn').textContent=Math.min(S.b+1,ST.length);
- U.forEach((u,i)=>{const c=costN(i,qty(i));u.el.disabled=S.e<c;const pe=u.el.querySelector('.pr'),pv=fmt(c);if(pe._v!==pv){pe._v=pv;pe.innerHTML=pv+'<small>свет</small>'}u.el.querySelector('.ow').textContent=S.u[i]?'×'+S.u[i]+(S.u[i]>=25?' ⭐×'+mile(S.u[i]):''):''});
+ U.forEach((u,i)=>{const c=costN(i,qty(i));u.el.disabled=S.e<c;u.el.style.setProperty('--p',Math.min(1,S.e/c));const pe=u.el.querySelector('.pr'),pv=fmt(c);if(pe._v!==pv){pe._v=pv;pe.innerHTML=pv+'<small>свет</small>'}u.el.querySelector('.ow').textContent=S.u[i]?'×'+S.u[i]+(S.u[i]>=25?' ⭐×'+mile(S.u[i]):''):''});
 }
 // диалог
 let typing=null,cur=null;
-function show(i){const s=ST[i];cur=i;let t=s.t==='__PATH__'?(P[S.path]||P.warm):s.t==='__END__'?endTxt():s.t;const SS=LG=='en'?STE:LG=='uk'?STU:null;if(SS&&SS[i]){const v=SS[i];t=typeof v=='function'?v():v}
+function show(i){const s=ST[i];cur=i;let t=s.t==='__PATH__'?(P[S.path]||P.warm):s.t==='__END__'?endTxt():s.t;const SS={en:STE,uk:STU,es:STS,de:STD}[LG];if(SS&&SS[i]){const v=SS[i];t=typeof v=='function'?v():v}
  $('#who').textContent=s.w;$('#btns').innerHTML='';$('#txt').textContent='';$('#dlg').classList.add('on');sfx(880,.3,'sine',.06);sfx(1320,.4,'sine',.05,.12);speak(t);
  let k=0;clearInterval(typing);typing=setInterval(()=>{k+=2;$('#txt').textContent=t.slice(0,k);if(k>=t.length){clearInterval(typing);btns(s)}},28);
  $('#dlg').onclick=()=>{if(typing&&$('#txt').textContent.length<t.length){clearInterval(typing);$('#txt').textContent=t;btns(s)}};
@@ -293,10 +308,10 @@ function btns(s){const B=$('#btns');if(B.children.length)return;
  const done=(p)=>{if(p)S.path=p;if(s.fin){S.awake=1;if(s.tr)S.tru=1;document.body.classList.add('awake');applyTheme();const f=$('#flash');f.style.opacity=1;setTimeout(()=>f.style.opacity=0,1200)}S.b=cur+1;cur=null;try{speechSynthesis.cancel()}catch(e){}$('#dlg').classList.remove('on');save()};
  if(s.ch){s.ch.forEach((c,j)=>{const b=document.createElement('button');b.textContent=c;if(j)b.className='alt';b.onclick=()=>{if(s.end){S.end=j+1;done()}else done(j?'fight':'warm')};B.appendChild(b)})}
  else{const b=document.createElement('button');b.textContent=s.fin?'Проснуться ☀️':'Дальше';b.onclick=()=>done();B.appendChild(b)}}
-function chk(){if(cur===null&&!menu&&S.b<ST.length&&S.t>=ST[S.b].at*3&&(!ST[S.b].need||ST[S.b].need()))show(S.b)}
+function chk(){if(cur===null&&!menu&&S.b<ST.length&&S.t>=ST[S.b].at*4&&(!ST[S.b].need||ST[S.b].need()))show(S.b)}
 // клик
 const orb=$('#orb');
-function hit(ev){combo=Math.min(combo+1,50);if(combo>=50&&fv<=0){fv=8;toast('🔥 Фивер! Клики ×2 на 8 секунд');sfx(660,.3,'triangle',.07)}warm=Math.min(100,warm+4);if(boss){boss.hp-=1;if(boss.hp<=0)endBoss(1)}cT=S.ar[6]?3:1.2;const crit=Math.random()<(S.ar[3]?.25:.08);const n=Math.floor(cl()*(1+Math.floor(combo/10)*.5)*(crit?5:1)*(fv>0?2:1)*(pf=isPerf()?2.5:1)),r=ev;S.e+=n;S.t+=n;S.clicks++;qp(0);if(crit)sfx(1200,.12,'square',.04);tap();vis(r);if(pf>1){S.pf++;qp(4);warm=Math.min(100,warm+6);sfx(1318,.5,'sine',.06);sfx(1760,.6,'sine',.04,.05)}if(S.clicks==30)toast('Тапай в такт кольцу — идеальный тап даёт ×2.5!');
+function hit(ev){combo=Math.min(combo+1,50);if(combo>=50&&fv<=0){fv=8;toast('🔥 Фивер! Клики ×2 на 8 секунд');sfx(660,.3,'triangle',.07)}warm=Math.min(100,warm+4);if(boss){boss.hp-=1;if(boss.hp<=0)endBoss(1)}cT=S.ar[6]?3:1.2;const crit=Math.random()<(S.ar[3]?.25:.08);const n=Math.floor(cl()*(1+Math.floor(combo/10)*.5)*(crit?5:1)*(fv>0?2:1)*(pf=isPerf()?2.5:1)),r=ev;S.e+=n;S.t+=n;S.clicks++;qp(0);if(S.clicks%250==0)chest();if(Math.random()<.012){const b=n*15;S.e+=b;S.t+=b;flt(r.clientX,r.clientY-40,'🍀 +'+fmt(b));sfx(1568,.4,'sine',.06);sfx(2093,.4,'sine',.04,.08)}if(crit)sfx(1200,.12,'square',.04);tap();vis(r);if(pf>1){S.pf++;qp(4);warm=Math.min(100,warm+6);sfx(1318,.5,'sine',.06);sfx(1760,.6,'sine',.04,.05)}if(S.clicks==30)toast('Тапай в такт кольцу — идеальный тап даёт ×2.5!');
  const f=document.createElement('div');f.className='fl';f.textContent=(pf>1?'✨ ':crit?'💥 ':'+')+n;f.style.left=(r.clientX-10+Math.random()*20)+'px';f.style.top=(r.clientY-30)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),900);
  for(let i=0;i<9;i++)ps.push({x:r.clientX,y:r.clientY,vx:(Math.random()-.5)*6,vy:(Math.random()-.9)*6,l:1})}
 orb.addEventListener('pointerdown',hit);
@@ -351,27 +366,27 @@ function chkQ(){const d=new Date().toLocaleDateString('sv');if(S.q.d!==d)S.q={d,
 function qp(i){chkQ();S.q.p[i]=(S.q.p[i]||0)+1}
 Q.forEach((q,i)=>{const b=document.createElement('button');b.className='up';b.innerHTML=`<div class="ic">${E(q.ic)}</div><div><div class="nm">${q.n}</div><div class="ds">${q.d}</div></div><div class="pr"></div>`;b.onclick=()=>{chkQ();if(S.q.c[i]||S.q.p[i]<q.g)return;S.q.c[i]=1;const r=Math.floor(3000+cps()*300);S.e+=r;S.t+=r;if(i==2)S.sh++;toast('📜 Награда: +'+fmt(r)+(i==2?' и 1 осколок':''));sfx(700,.15,'triangle',.06);sfx(1050,.25,'triangle',.06,.1);save()};$('#qs').appendChild(b);q.el=b});
 const AR=[{ic:'🔮',n:'Хрустальная линза',d:'сила клика ×2',c:5000},{ic:'🕯️',n:'Вечный фитиль',d:'доход ×1.5',c:30000},{ic:'🗺️',n:'Карта созвездий',d:'звёзды чаще и бонус ×3',c:100000},{ic:'🖤',n:'Сердце Тьмы',d:'шанс крита 25%',c:400000},{ic:'🦊',n:'Искорка',d:'лисёнок кликает за тебя 3 раза в секунду',c:12000},{ic:'🦉',n:'Луна',d:'сова сама прогоняет теней',c:60000},{ic:'🐲',n:'Фитиль',d:'дракончик: комбо держится 3 секунды',c:250000},{ic:'🌟',n:'Золотой компас',d:'события длятся дольше и приходят чаще',c:800000},{ic:'🌙',n:'Лунные часы',d:'вдвое больше дохода, пока тебя нет',c:2000000}];
-AR.forEach((a,i)=>{const b=document.createElement('button');b.className='up';b.innerHTML=`<div class="ic">${E(a.ic)}</div><div><div class="nm">${a.n}</div><div class="ds">${a.d}</div></div><div class="pr"></div>`;b.onclick=()=>{if(!S.ar[i]&&S.e>=a.c){S.e-=a.c;S.ar[i]=1;sfx(500,.1,'square',.04);sfx(800,.2,'square',.04,.08);toast('✨ '+a.n);save()}};$('#arts').appendChild(b);a.el=b});
+AR.forEach((a,i)=>{const b=document.createElement('button');b.className='up';b.innerHTML=`<div class="ic">${E(a.ic)}</div><div><div class="nm">${a.n}</div><div class="ds">${a.d}</div></div><div class="pr"></div>`;b.onclick=()=>{if(!S.ar[i]&&S.e>=a.c*2){S.e-=a.c*2;S.ar[i]=1;sfx(500,.1,'square',.04);sfx(800,.2,'square',.04,.08);toast('✨ '+a.n);save()}};$('#arts').appendChild(b);a.el=b});
 function nova(){if(S.bcd>0)return;S.burst=8;S.bcd=85;const r=orb.getBoundingClientRect();for(let i=0;i<50;i++)ps.push({x:r.left+r.width/2,y:r.top+r.height/2,vx:(Math.random()-.5)*14,vy:(Math.random()-.5)*14,l:1});sfx(150,.4,'sawtooth',.06);sfx(900,.5,'sine',.06,.1);toast('💥 Сверхновая! Клики ×7 на 8 секунд')}
-function blob(){const d=document.createElement('div');d.className='blob';d.innerHTML=svg(IC['🌑']);d.style.left=(10+Math.random()*75)+'vw';d.style.top=(15+Math.random()*60)+'vh';document.body.appendChild(d);bl=d;toast('🌑 Тень хочет украсть свет! Кликни по ней!');const to=setTimeout(()=>{if(bl===d){const l=Math.floor(S.e*.12);S.e-=l;toast('Тень украла '+fmt(l)+' света…');d.remove();bl=null}},7000);d.onpointerdown=ev=>{ev.stopPropagation();clearTimeout(to);const b=Math.floor(100+cps()*20);S.e+=b;S.t+=b;S.sd++;qp(3);flt(ev.clientX,ev.clientY,'🌑 +'+fmt(b));sfx(200,.2,'sawtooth',.05);d.remove();bl=null};if(S.ar[5])setTimeout(()=>{if(bl===d)d.onpointerdown({stopPropagation(){},clientX:innerWidth/2,clientY:innerHeight/3})},2500)}
+function blob(){const d=document.createElement('div');d.className='blob';d.innerHTML=svg(IC['🌑']);d.style.left=(10+Math.random()*75)+'vw';d.style.top=(15+Math.random()*60)+'vh';document.body.appendChild(d);bl=d;toast('🌑 Тень хочет украсть свет! Кликни по ней!');const to=setTimeout(()=>{if(bl===d){const l=Math.floor(S.e*.18);S.e-=l;toast('Тень украла '+fmt(l)+' света…');d.remove();bl=null}},5000);d.onpointerdown=ev=>{ev.stopPropagation();clearTimeout(to);const b=Math.floor(100+cps()*20);S.e+=b;S.t+=b;S.sd++;qp(3);flt(ev.clientX,ev.clientY,'🌑 +'+fmt(b));sfx(200,.2,'sawtooth',.05);d.remove();bl=null};if(S.ar[5])setTimeout(()=>{if(bl===d)d.onpointerdown({stopPropagation(){},clientX:innerWidth/2,clientY:innerHeight/3})},2500)}
 function tick(dt){cT-=dt;if(cT<=0)combo=0;if(S.burst>0)S.burst-=dt;if(S.bcd>0)S.bcd-=dt;
  const c=$('#cmb');c.style.opacity=combo>=5?1:0;c.textContent='🔥 Комбо '+combo+' (+'+Math.floor(combo/10)*50+'%)';
  const n=$('#nova');n.disabled=S.bcd>0;sk(n,S.burst>0?'💥 Активна '+Math.ceil(S.burst)+'с':S.bcd>0?'Перезарядка '+Math.ceil(S.bcd)+'с':'💥 Сверхновая ×7');orb.classList.toggle('nv',S.burst>0);
- warm=Math.max(0,warm-dt*(2-(S.ar[4]?.7:0)-(S.ar[6]?.5:0)));$('#wi').style.width=warm+'%';orb.classList.toggle('cold',warm<20);
+ warm=Math.max(0,warm-dt*(2.6-(S.ar[4]?.7:0)-(S.ar[6]?.5:0)));$('#wi').style.width=warm+'%';orb.classList.toggle('cold',warm<20);
  if(boss){boss.t-=dt;$('#bi').style.width=Math.max(0,boss.hp/boss.max*100)+'%';$('#bt').textContent='🌑 ЗАТМЕНИЕ · кликов: '+Math.max(0,Math.ceil(boss.hp))+' · '+Math.ceil(boss.t)+'с';if(boss.t<=0)endBoss(0)}else if(S.b>=4&&cur===null){bs-=dt;if(bs<=0)startBoss()}
  if(S.ar[4]){const a=cl()*3*dt;S.e+=a;S.t+=a}
  sk($('#pets'),(S.ar[4]?'🦊':'')+(S.ar[5]?'🦉':'')+(S.ar[6]?'🐲':''));sk($('#snd'),S.mute?'🔇':'🔊');
  Q.forEach((q,i)=>{const p=Math.min(S.q.p[i]||0,q.g);q.el.disabled=!!S.q.c[i]||p<q.g;q.el.querySelector('.pr').textContent=S.q.c[i]?'✓':p>=q.g?'Забрать':p+'/'+q.g});
  if((qt-=dt)<0){qt=5;chkQ()}
- AR.forEach((a,i)=>{a.el.disabled=!!S.ar[i]||S.e<a.c;a.el.querySelector('.pr').textContent=S.ar[i]?'✓':fmt(a.c)});
+ AR.forEach((a,i)=>{a.el.disabled=!!S.ar[i]||S.e<a.c*2;a.el.querySelector('.pr').textContent=S.ar[i]?'✓':fmt(a.c*2)});
  const g=Math.floor(Math.sqrt(S.run/60000));$('#pbtn').disabled=g<1;$('#pd').textContent=pa?'Нажми ещё раз для подтверждения':g<1?'Накопи ~60K света за круг':'+'+g+' осколков (сейчас ×'+(1+.1*S.sh).toFixed(1)+', каждый +10%)';
  if(S.b>=3&&!bl){bt-=dt;if(bt<=0){blob();bt=30+Math.random()*25}}}
 $('#pbtn').onclick=()=>{const g=Math.floor(Math.sqrt(S.run/60000));if(g<1)return;if(!pa){pa=1;setTimeout(()=>pa=0,4000);return}pa=0;S.sh+=g;S.pc++;S.e=0;S.u=U.map(()=>0);S.run=0;toast('🌌 Перерождение! +'+g+' осколков снов');sfx(220,.6,'sine',.08);sfx(440,.6,'sine',.07,.15);sfx(880,.8,'sine',.06,.3);save()};
 $('#snd').textContent=S.mute?'🔇':'🔊';
 applyTheme();
 let menu=true,warm=60,boss=null,bs=200;
-function startBoss(){boss={hp:60+10*Math.min(S.pc,10),t:14};boss.max=boss.hp;$('#boss').style.display='block';sfx(110,.6,'sawtooth',.07);toast('🌑 ЗАТМЕНИЕ! Кликай по Лумэ — прогони Тьму!')}
-function endBoss(w){$('#boss').style.display='none';if(w){const r=Math.floor(cps()*150+4000*(S.pc+1));S.e+=r;S.t+=r;S.bw++;warm=100;toast('☀️ Затмение побеждено! +'+fmt(r)+' света');sfx(660,.2,'triangle',.07);sfx(990,.3,'triangle',.07,.15);sfx(1320,.4,'triangle',.06,.3)}else{const l=Math.floor(S.e*.15);S.e-=l;warm=0;toast('Тьма украла '+fmt(l)+' света, а Лумэ промёрз…');sfx(90,.6,'sawtooth',.07)}boss=null;bs=240+Math.random()*90;save()}
+function startBoss(){boss={hp:80+15*Math.min(S.pc,12),t:12};boss.max=boss.hp;$('#boss').style.display='block';sfx(110,.6,'sawtooth',.07);toast('🌑 ЗАТМЕНИЕ! Кликай по Лумэ — прогони Тьму!')}
+function endBoss(w){$('#boss').style.display='none';if(w){const r=Math.floor(cps()*150+4000*(S.pc+1));S.e+=r;S.t+=r;S.bw++;warm=100;toast('☀️ Затмение побеждено! +'+fmt(r)+' света');sfx(660,.2,'triangle',.07);sfx(990,.3,'triangle',.07,.15);sfx(1320,.4,'triangle',.06,.3)}else{const l=Math.floor(S.e*.22);S.e-=l;warm=0;toast('Тьма украла '+fmt(l)+' света, а Лумэ промёрз…');sfx(90,.6,'sawtooth',.07)}boss=null;bs=240+Math.random()*90;save()}
 const mm=$('#mm'),LINK='https://www.privat24.ua/send/lbz8g',setM=h=>{mm.innerHTML=skh(h)};
 function home(){const started=S.clicks>0||S.t>0;
  setM(`<button class="mb pri" id="b1">▶ ${started?'Продолжить':'Играть'}</button><button class="mb" id="b2">💾 Сохранения</button><button class="mb" id="b3">⚙️ Настройки</button><button class="mb" id="b4">🛍️ Магазин</button><a class="mb" href="${LINK}" target="_blank" rel="noopener">💛 Поддержать автора</a>`);
@@ -386,22 +401,22 @@ function saves(){let rc=0;
  $('#bk').onclick=home}
 function sets(){const th=['Золотой космос','Неон','Бирюза','Радуга'];
  setM(`<div id="mp"><div class="sp"><span>Звук</span><button class="mb" style="width:auto;margin:0;padding:8px 14px" id="t1"></button></div><div class="sp"><span>Стиль</span><button class="mb" style="width:auto;margin:0;padding:8px 14px" id="t2"></button></div><div class="sp"><span>Озвучка</span><button class="mb" style="width:auto;margin:0;padding:8px 14px" id="t3"></button></div><div class="sp"><span>Музыка</span><button class="mb" style="width:auto;margin:0;padding:8px 14px" id="t4"></button></div><div class="sp"><span>Язык</span><button class="mb" style="width:auto;margin:0;padding:8px 14px" id="t5"></button></div><div class="sp"><span>Громкость</span><input id="t6" type="range" min="0" max="1" step="0.05" style="width:130px;accent-color:#ffc86b"></div></div><button class="mb" id="bk">← Назад</button>`);
- const u=()=>{$('#t1').textContent=S.mute?'🔇 Выкл':'🔊 Вкл';$('#t2').textContent='🎨 '+th[S.th];$('#t3').textContent=S.vo?'Вкл':'Выкл';$('#t4').textContent=S.mu?'Вкл':'Выкл';$('#t5').textContent={ru:'Русский',uk:'Українська',en:'English'}[LG]};u();
+ const u=()=>{$('#t1').textContent=S.mute?'🔇 Выкл':'🔊 Вкл';$('#t2').textContent='🎨 '+th[S.th];$('#t3').textContent=S.vo?((curVoice()||{}).name||'Вкл').replace(/Microsoft |Google | Online \(Natural\)/g,'').slice(0,20):'Выкл';$('#t4').textContent=S.mu?'Вкл':'Выкл';$('#t5').textContent={ru:'Русский',uk:'Українська',en:'English',es:'Español',de:'Deutsch'}[LG]};u();
  $('#t1').onclick=()=>{S.mute=S.mute?0:1;$('#snd').textContent=S.mute?'🔇':'🔊';save();sfx(600,.1);u()};
- $('#t6').value=S.vol==null?.9:S.vol;$('#t6').oninput=()=>{S.vol=+$('#t6').value;if(ac&&ac.out)ac.out.gain.value=S.vol;save()};$('#t3').onclick=()=>{S.vo=S.vo?0:1;if(S.vo)speak({ru:'Привет!',uk:'Привіт!',en:'Hello!'}[LG]);else try{speechSynthesis.cancel()}catch(e){}save();u()};$('#t4').onclick=()=>{S.mu=S.mu?0:1;save();u()};$('#t5').onclick=()=>{S.lg=LG=='ru'?'uk':LG=='uk'?'en':'ru';save();location.reload()};$('#t2').onclick=()=>{S.th=(S.th+1)%(S.tru?4:3);applyTheme();save();sfx(440,.15);u()};$('#bk').onclick=home}
+ $('#t6').value=S.vol==null?.9:S.vol;$('#t6').oninput=()=>{S.vol=+$('#t6').value;if(ac&&ac.out)ac.out.gain.value=S.vol;save()};$('#t3').onclick=()=>{vcycle();if(S.vo)speak({ru:'Привет!',uk:'Привіт!',en:'Hello!',es:'¡Hola!',de:'Hallo!'}[LG]);else try{speechSynthesis.cancel()}catch(e){}save();u()};$('#t4').onclick=()=>{S.mu=S.mu?0:1;save();u()};$('#t5').onclick=()=>{S.lg=LGS[(LGS.indexOf(LG)+1)%LGS.length];save();location.reload()};$('#t2').onclick=()=>{S.th=(S.th+1)%(S.tru?4:3);applyTheme();save();sfx(440,.15);u()};$('#bk').onclick=home}
 function shop(){
  setM(`<a class="up" href="${LINK}" target="_blank" rel="noopener"><div class="ic">☕</div><div><div class="nm">Кофе для автора</div><div class="ds">чтобы писать новые главы</div></div></a><a class="up" href="${LINK}" target="_blank" rel="noopener"><div class="ic">🍪</div><div><div class="nm">Печенье для Лумэ</div><div class="ds">согреем огонёк вместе</div></div></a><a class="up" href="${LINK}" target="_blank" rel="noopener"><div class="ic">🌟</div><div><div class="nm">Звёздный набор</div><div class="ds">большое спасибо за игру</div></div></a><div class="note">Донат добровольный и ничего не меняет в игре — это просто «спасибо» 💛 Сумму выбираешь сам на странице оплаты.</div><button class="mb" id="bk">← Назад</button>`);
  $('#bk').onclick=home}
-$('#mnu').onclick=()=>{menu=true;if(bl){bl.remove();bl=null}if(spk){spk.remove();spk=null}try{speechSynthesis.cancel()}catch(e){}$('#menu').classList.remove('off');home()};
+$('#mnu').onclick=()=>{menu=true;if(cs)csEnd(0);if(bl){bl.remove();bl=null}if(spk){spk.remove();spk=null}try{speechSynthesis.cancel()}catch(e){}$('#menu').classList.remove('off');home()};
 home();
 const LG=S.lg||'ru';
 while(S.u.length<U.length)S.u.push(0);
 const PN=[0,2,4,7,9];
 function tap(){if(S.mute)return;const k=combo%15,f=392*Math.pow(2,(PN[k%5]+12*Math.floor(k/5))/12)*(1+(Math.random()-.5)*.004);sfx(f,.9,'sine',.08);sfx(f*2.01,.45,'sine',.028);sfx(f*3,.25,'sine',.012);sfx(f/2,.6,'sine',.03)}
-function speak(t){if(!S.vo||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),l=LG;u.lang={ru:'ru-RU',uk:'uk-UA',en:'en-US'}[l];const vs=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith(l));const v=vs.find(x=>/female|жен|milena|katya|lesya|google|alena|oksana|samantha|zira|aria|jenny|karen/i.test(x.name))||vs[0];if(v)u.voice=v;u.pitch=1.2;u.rate=.9;u.volume=.9;speechSynthesis.speak(u)}catch(e){}}
+function speakOld(t){if(!S.vo||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),l=LG;u.lang={ru:'ru-RU',uk:'uk-UA',en:'en-US'}[l];const vs=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith(l));const v=vs.find(x=>/female|жен|milena|katya|lesya|google|alena|oksana|samantha|zira|aria|jenny|karen/i.test(x.name))||vs[0];if(v)u.voice=v;u.pitch=1.2;u.rate=.9;u.volume=.9;speechSynthesis.speak(u)}catch(e){}}
 let ev=null,evT=0,evN=150,er=0,mt=4,evk='';
 const EVS={gold:['Золотой час','доход и клики ×3'],rain:['Звездопад','лови звёзды!']};
-function tick2(dt){clk+=dt;{const p=(clk%1.2)/1.2;BE.style.transform='scale('+(1.7-.7*p)+')';BE.style.opacity=.1+.9*p}if(!spk&&!menu&&cur===null&&dt>0){spT-=dt;if(spT<=0){spark();spT=50+Math.random()*50}}if(S.b>=8&&!S.ec&&cur===null&&!menu&&!cuting)cut(2);if(wl>0){wl-=dt;warm=100}if(wcd>0)wcd-=dt;if(fv>0)fv-=dt;$('#wrm').disabled=wcd>0;$('#wrm').textContent=wl>0?'Согрев '+Math.ceil(wl)+'с':wcd>0?'Согрев '+Math.ceil(wcd)+'с':'Согрев';
+function tick2(dt){if(cs){cs.t-=dt;if(cs.t<=0)csEnd(0)}else if(!menu&&cur===null&&S.b>=2&&dt>0){csT-=dt;if(csT<=0){conste();csT=150+Math.random()*120}}clk+=dt;{const p=(clk%1.2)/1.2;BE.style.transform='scale('+(1.7-.7*p)+')';BE.style.opacity=.1+.9*p}if(!spk&&!menu&&cur===null&&dt>0){spT-=dt;if(spT<=0){spark();spT=50+Math.random()*50}}if(S.b>=8&&!S.ec&&cur===null&&!menu&&!cuting)cut(2);if(wl>0){wl-=dt;warm=100}if(wcd>0)wcd-=dt;if(fv>0)fv-=dt;$('#wrm').disabled=wcd>0;$('#wrm').textContent=wl>0?'Согрев '+Math.ceil(wl)+'с':wcd>0?'Согрев '+Math.ceil(wcd)+'с':'Согрев';
  if(S.mu&&!S.mute&&dt>0){mt-=dt;if(mt<=0){mt=2.2+Math.random()*2.5;const n=[262,294,330,392,440,523][Math.floor(Math.random()*6)];sfx(n,3,'sine',.02);sfx(n*1.5,3,'sine',.008,.1)}}
  if(ev){evT-=dt;if(ev=='rain'){er-=dt;if(er<=0&&!sh){spawn();er=3}}$('#evt').textContent='⭐ '+EVS[ev][0]+' · '+Math.ceil(evT)+'с';if(evT<=0){ev=null;evk='';$('#evt').style.display='none'}}
  else if(S.b>=1&&!boss&&cur===null&&dt>0){evN-=dt;if(evN<=0){ev=Math.random()<.5?'gold':'rain';evk=ev;evT=S.ar[7]?60:40;evN=(S.ar[7]?110:180)+Math.random()*120;er=1;$('#evt').style.display='block';toast('⭐ '+EVS[ev][0]+'! '+EVS[ev][1]);sfx(784,.2,'triangle',.07);sfx(1175,.3,'triangle',.07,.12)}}}
@@ -514,6 +529,11 @@ const DT=`энергии света ·=>енергії світла ·
 Согрев! Лумэ не остывает 10 секунд=>Зігрів! Лумі не холодіє 10 секунд
 Согрев=>Зігрів
 Громкость=>Гучність
+Сундук:=>Скриня:
+Золотой час на 20 секунд!=>Золота година на 20 секунд!
+осколок снов!=>уламок снів!
+Созвездие! Тапай звёзды по порядку 1→5=>Сузір’я! Тапай зірки по порядку 1→5
+Созвездие собрано!=>Сузір’я зібрано!
 Тапай в такт кольцу — идеальный тап даёт ×2.5!=>Тапай у такт кільцю — ідеальний тап дає ×2.5!
 Охотник=>Мисливець
 прогони 2 тени=>прожени 2 тіні
@@ -644,6 +664,11 @@ const DTE=`энергии света ·=>light energy ·
 Согрев! Лумэ не остывает 10 секунд=>Warm-up! Lumi won’t cool down for 10 seconds
 Согрев=>Warm
 Громкость=>Volume
+Сундук:=>Chest:
+Золотой час на 20 секунд!=>Golden Hour for 20 seconds!
+осколок снов!=>dream shard!
+Созвездие! Тапай звёзды по порядку 1→5=>Constellation! Tap the stars in order 1→5
+Созвездие собрано!=>Constellation complete!
 Тапай в такт кольцу — идеальный тап даёт ×2.5!=>Tap in time with the ring — a perfect tap gives ×2.5!
 Охотник=>Hunter
 прогони 2 тени=>chase away 2 shadows
@@ -659,10 +684,288 @@ const DTE=`энергии света ·=>light energy ·
 Катсцена=>Cutscene
 света=>light
 свет=>light`;
-const DD=(LG=='en'?DTE:DT).split('\n').map(l=>l.split('=>')).filter(a=>a[1]).sort((a,b)=>b[0].length-a[0].length);
-const tr=s=>{for(const[a,b]of DD)if(s.includes(a))s=s.split(a).join(b);return s};
+const LGS=['ru','uk','en','es','de'];
+let VOICES=[];
+const vscore=v=>(/natural|neural|premium|enhanced|siri|online/i.test(v.name)?4:0)+(/google/i.test(v.name)?2:0)+(/female|woman|milena|katya|lesya|alena|oksana|samantha|zira|aria|jenny|karen|monica|paulina|helena|anna|hedda|marlene|vicki|sabina|elena|laura|lucia/i.test(v.name)?3:0)+(v.localService?0:1);
+function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith(LG));VOICES.sort((a,b)=>vscore(b)-vscore(a))}catch(e){}}
+const curVoice=()=>{if(!VOICES.length)loadVoices();return VOICES.find(v=>v.name==S.vn)||VOICES[0]};
+function vcycle(){loadVoices();if(!window.speechSynthesis||!VOICES.length){S.vo=S.vo?0:1;return}const i=Math.max(0,VOICES.findIndex(v=>v.name==S.vn));if(!S.vo){S.vo=1;S.vn=VOICES[0].name}else if(i<VOICES.length-1&&S.vn)S.vn=VOICES[i+1].name;else if(!S.vn){S.vn=VOICES[Math.min(1,VOICES.length-1)].name;if(VOICES.length<2)S.vo=0}else S.vo=0}
+function speak(t){if(!S.vo||!window.speechSynthesis)return;try{speechSynthesis.cancel();const v=curVoice();(t.match(/[^.!?…]+[.!?…]*\s*/g)||[t]).forEach(p=>{const u=new SpeechSynthesisUtterance(p.trim());u.lang={ru:'ru-RU',uk:'uk-UA',en:'en-US',es:'es-ES',de:'de-DE'}[LG];if(v)u.voice=v;u.pitch=1.1;u.rate=.92;u.volume=.9;speechSynthesis.speak(u)})}catch(e){}}
+try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}loadVoices();
+const mkD=v=>{const L=DTE.split('\n'),a=v.split('\n');return L.map((l,i)=>{const p=l.split('=>');return p[0]+'=>'+(a[i]||p[1])}).join('\n')};
+const mk=L=>L.map((v,i)=>i==3?()=>S.path==='fight'?v[1]:v[0]:i==7?()=>(S.path==='fight'?v[0]:v[1])+(S.end==2?v[3]:v[2])+' '+v[4]:v);
+const STS=mk(['Calor… ¿Me oíste? Soy Lumi, la última llamita de este cielo. Cada toque tuyo me da calor. Por favor, no pares.','Antes, miles de estrellas ardían aquí. Luego llegó la Oscuridad y las apagó una a una. Solo quedé yo. ¡Pero con cada caricia brillo más!','Espera… Recordé algo. La Oscuridad no es mala. Me susurraba: «Tengo frío». Apagaba las estrellas porque quería su calor. ¿Qué hacemos?',['Tú… ¿me diste calor? Nadie había compartido su luz conmigo. Estuve sola tanto tiempo. Gracias. Ya no apagaré más estrellas.','Me alejaste, pero una sombra no desaparece con la luz. Solo se esconde más hondo. Soy lo que temes de ti mismo. Sigue brillando.'],'Ahora lo entiendo. Yo nunca fui una estrella. Eres tú quien dormía. La Oscuridad es tu sueño y yo soy tu deseo de despertar. Todos esos toques… eran tu corazón. Despierta.','Despertar no es el final, sino el comienzo. Viste tantas estrellas en tu sueño que el mundo de fuera se volvió más luminoso. Sigue brillando. Pronto tendrás que elegir dónde quieres vivir.','Es hora de decidir. Aquí, en el sueño, tienes amigos: yo, la Oscuridad y mil estrellas. Allí, la mañana y la vida cotidiana. ¿Adónde quieres ir?',['La Oscuridad ya no se esconde: por fin hicieron las paces.','La Oscuridad te sonríe: hace tiempo que ya no está sola.','Decidiste quedarte. El sueño se volvió hogar: Lumi y la Oscuridad se sientan junto al fuego mientras las estrellas se encienden una a una, ahora para siempre.','Abriste los ojos. Fuera era de mañana de verdad, y en el alféizar había un resplandor cálido, como si alguien acabara de sonreír. Lumi vive en tu corazón.','FIN. Pero puedes seguir reuniendo luz.'],'Volviste a este sueño una y otra vez, y cada vez era más cálido. Ahora puedo decirte la verdad: Lumi, la Oscuridad y tú son tres llamitas de un mismo corazón. Nunca estuvimos separados, ni un segundo. Gracias por no rendirte. ✨ FINAL VERDADERO. Tema «Arcoíris» desbloqueado.']);
+const STD=mk(['Wärme … Hast du mich gehört? Ich bin Lumi, das letzte Flämmchen an diesem Himmel. Jeder Tipp von dir wärmt mich. Bitte hör nicht auf.','Einst brannten hier tausende Sterne. Dann kam die Dunkelheit und löschte sie, einen nach dem anderen. Nur ich blieb übrig. Aber mit jeder Berührung leuchte ich heller!','Warte … Mir ist etwas eingefallen. Die Dunkelheit ist nicht böse. Sie flüsterte mir zu: „Mir ist kalt.“ Sie löschte die Sterne, weil sie ihre Wärme wollte. Was sollen wir tun?',['Du … hast mich gewärmt? Noch nie hat jemand sein Licht mit mir geteilt. Ich war so lange allein. Danke. Ich werde keine Sterne mehr löschen.','Du hast mich vertrieben, aber ein Schatten verschwindet nicht im Licht. Er versteckt sich nur tiefer. Ich bin das, was du an dir selbst fürchtest. Leuchte weiter.'],'Jetzt verstehe ich. Ich war nie ein Stern. Du bist derjenige, der geschlafen hat. Die Dunkelheit ist dein Traum, und ich bin dein Wunsch aufzuwachen. All diese Tipps … waren dein Herzschlag. Wach auf.','Aufwachen ist nicht das Ende, sondern der Anfang. Du hast in deinem Traum so viele Sterne gesehen, dass die Welt draußen heller wurde. Leuchte weiter. Bald musst du wählen, wo du leben willst.','Zeit zu entscheiden. Hier im Traum hast du Freunde: mich, die Dunkelheit und tausend Sterne. Dort – den Morgen und das ganz normale Leben. Wohin willst du?',['Die Dunkelheit versteckt sich nicht mehr: ihr habt endlich Frieden geschlossen.','Die Dunkelheit lächelt dich an – sie ist schon lange nicht mehr allein.','Du bist geblieben. Der Traum wurde ein Zuhause: Lumi und die Dunkelheit sitzen am Feuer, während die Sterne einer nach dem anderen aufgehen – jetzt für immer.','Du hast die Augen geöffnet. Draußen war echter Morgen, und auf der Fensterbank lag ein warmer Schimmer, als hätte gerade jemand gelächelt. Lumi lebt in deinem Herzen.','ENDE. Aber du kannst weiter Licht sammeln.'],'Du bist immer wieder in diesen Traum zurückgekehrt, und jedes Mal wurde er wärmer. Jetzt kann ich dir die Wahrheit sagen: Lumi, die Dunkelheit und du seid drei Flämmchen eines Herzens. Wir waren nie getrennt, nicht eine Sekunde. Danke, dass du nicht aufgegeben hast. ✨ WAHRES ENDE. Das Design „Regenbogen“ ist freigeschaltet.']);
+const DX={es:mkD(`energía de luz ·
+Por toque:
+Luz total:
+Capítulo:
+Mejoras
+Artefactos y amigos
+Renacer
+Fragmentos de sueño
+Misiones diarias
+La última llamita
+Lumi
+Palmas cálidas
+Luciérnagas
+Jardín lunar
+Forja estelar
+Corazón galáctico
+Enjambre de cometas
+Cuna del universo
++1 poder de toque
+luz por segundo
+Lente de cristal
+poder de toque ×2
+Mecha eterna
+ingresos ×1.5
+Mapa estelar
+más estrellas y bonus ×3
+Corazón de la Oscuridad
+25 % de crítico
+Chispita
+un zorrito toca por ti 3 veces por segundo
+el búho ahuyenta las sombras
+Ascua
+dragoncito: el combo dura 3 segundos
+Calentamiento
+haz 200 toques
+Cazaestrellas
+atrapa 2 estrellas
+Comprador compulsivo
+compra 5 mejoras (premio + fragmento)
+Reclamar
+Jugar
+Continuar
+Partidas
+Ajustes
+Tienda
+Apoyar al autor
+Atrás
+Guardar ahora
+¡Guardado!
+Exportar (copiar código)
+Código arriba (copiado)
+Importar desde código
+Reiniciar progreso
+¿Seguro? Toca otra vez
+Luz total
+Logros
+Voz
+Música
+Idioma
+Sonido
+Estilo
+Sí
+No
+Espacio dorado
+Neón
+Turquesa
+Arcoíris
+Café para el autor
+para escribir nuevos capítulos
+Una galleta para Lumi
+calentemos la llama juntos
+Pack estelar
+muchas gracias por jugar
+Las donaciones son voluntarias y no cambian nada en el juego: solo un sincero «gracias»
+Eliges la cantidad en la página de pago.
+Supernova
+Reúne ~60K de luz en una partida
+fragmentos de sueño
+fragmentos
+ahora
+cada uno
+Toca otra vez para confirmar
+ECLIPSE · toques:
+¡ECLIPSE! Toca a Lumi: ¡ahuyenta la Oscuridad!
+¡Estrella fugaz! ¡Tócala para atraparla!
+¡Una sombra quiere robar tu luz! ¡Tócala!
+La sombra robó
+Premio:
+y 1 fragmento
+¡Renacer! +
+¡Eclipse vencido!
+La Oscuridad robó
+y Lumi se congeló…
+¡Supernova! Toques ×7 durante 8 segundos
+Mientras no estabas, Lumi reunió
+Tus toques calientan a Lumi. ¡Sin calor, los ingresos se reducen a la mitad!
+¡ingresos ×2!
+Código inválido
+Despertar
+Siguiente
+Regalo diario: día
+Hora dorada
+Lluvia de estrellas
+ingresos y toques ×3
+¡atrapa las estrellas!
+Calentar la Oscuridad
+Plantar cara
+Quedarme en el sueño
+Abrir los ojos
+¡Calor! Lumi no se enfría durante 10 segundos
+Calor
+Volumen
+Cofre:
+¡Hora dorada durante 20 segundos!
+¡fragmento de sueño!
+¡Constelación! Toca las estrellas en orden 1→5
+¡Constelación completa!
+Toca al ritmo del anillo: un toque perfecto da ×2.5
+Cazador
+ahuyenta 2 sombras
+Rítmico
+haz 8 toques perfectos
+Ojo dorado
+atrapa una chispa dorada
+¡Fiebre! Toques ×2 durante 8 segundos
+Brújula dorada
+los eventos duran más y llegan más a menudo
+Reloj lunar
+el doble de ingresos mientras no estás
+Escena
+luz
+luz`),de:mkD(`Lichtenergie ·
+Pro Tipp:
+Licht gesamt:
+Kapitel:
+Upgrades
+Artefakte & Freunde
+Wiedergeburt
+Traumsplitter
+Tägliche Aufgaben
+Das letzte Flämmchen
+Lumi
+Warme Hände
+Glühwürmchen
+Mondgarten
+Sternenschmiede
+Galaxienherz
+Kometenschwarm
+Wiege des Universums
++1 Tippkraft
+Licht pro Sekunde
+Kristalllinse
+Tippkraft ×2
+Ewiger Docht
+Einkommen ×1,5
+Sternenkarte
+mehr Sterne und ×3 Bonus
+Herz der Dunkelheit
+25 % Krit-Chance
+Funke
+ein Fuchsjunges tippt 3-mal pro Sekunde für dich
+die Eule vertreibt die Schatten
+Glut
+Drachenbaby: Combo hält 3 Sekunden
+Aufwärmen
+tippe 200-mal
+Sternenfänger
+fange 2 Sterne
+Kaufrausch
+kaufe 5 Upgrades (Belohnung + Splitter)
+Abholen
+Spielen
+Weiter
+Spielstände
+Einstellungen
+Shop
+Autor unterstützen
+Zurück
+Jetzt speichern
+Gespeichert!
+Exportieren (Code kopieren)
+Code oben (kopiert)
+Aus Code importieren
+Fortschritt zurücksetzen
+Sicher? Nochmal tippen
+Licht gesamt
+Erfolge
+Stimme
+Musik
+Sprache
+Ton
+Stil
+An
+Aus
+Goldener Weltraum
+Neon
+Türkis
+Regenbogen
+Kaffee für den Autor
+um neue Kapitel zu schreiben
+Ein Keks für Lumi
+wärmen wir das Flämmchen zusammen
+Sternenpaket
+vielen Dank fürs Spielen
+Spenden sind freiwillig und ändern nichts im Spiel – nur ein herzliches „Danke“
+Den Betrag wählst du auf der Zahlungsseite.
+Supernova
+Sammle ~60K Licht in einem Durchlauf
+Traumsplitter
+Splitter
+jetzt
+je
+Zum Bestätigen nochmal tippen
+FINSTERNIS · Tipps:
+FINSTERNIS! Tippe Lumi – vertreibe die Dunkelheit!
+Sternschnuppe! Tippe sie an!
+Ein Schatten will dein Licht stehlen! Tippe ihn an!
+Der Schatten hat gestohlen
+Belohnung:
+und 1 Splitter
+Wiedergeburt! +
+Finsternis besiegt!
+Die Dunkelheit hat gestohlen
+und Lumi ist erstarrt …
+Supernova! Tipps ×7 für 8 Sekunden
+Während du weg warst, hat Lumi gesammelt
+Tippen wärmt Lumi. Ohne Wärme halbiert sich das Einkommen!
+Einkommen ×2!
+Ungültiger Code
+Aufwachen
+Weiter
+Tägliches Geschenk: Tag
+Goldene Stunde
+Sternenregen
+Einkommen und Tipps ×3
+fange die Sterne!
+Die Dunkelheit wärmen
+Zurückschlagen
+Im Traum bleiben
+Augen öffnen
+Aufwärmen! Lumi kühlt 10 Sekunden nicht ab
+Wärme
+Lautstärke
+Truhe:
+Goldene Stunde für 20 Sekunden!
+Traumsplitter!
+Sternbild! Tippe die Sterne der Reihe nach 1→5
+Sternbild vollständig!
+Tippe im Takt des Rings – ein perfekter Tipp gibt ×2,5
+Jäger
+vertreibe 2 Schatten
+Rhythmiker
+schaffe 8 perfekte Tipps
+Goldenes Auge
+fange einen goldenen Funken
+Fieber! Tipps ×2 für 8 Sekunden
+Goldener Kompass
+Events dauern länger und kommen häufiger
+Monduhr
+doppeltes Einkommen, während du weg bist
+Szene
+Licht
+Licht`)};
+const DD=(LG=='en'?DTE:LG=='uk'?DT:DX[LG]||'').split('\n').map(l=>l.split('=>')).filter(a=>a[1]).sort((a,b)=>b[0].length-a[0].length);
+const TC=new Map(),tr=s=>{let c=TC.get(s);if(c!==undefined)return c;const o=s;for(const[a,b]of DD)if(s.includes(a))s=s.split(a).join(b);if(TC.size>3000)TC.clear();TC.set(o,s);return s};
 if(LG!='ru'){const fx=n=>{const v=n.nodeValue;if(/[А-Яа-яЁё]/.test(v)){const w=tr(v);if(w!==v)n.nodeValue=w}};const walk=r=>{if(r.nodeType==3)return fx(r);const tw=document.createTreeWalker(r,4);let n;while(n=tw.nextNode())fx(n)};new MutationObserver(ms=>{for(const m of ms){if(m.type=='characterData')fx(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{subtree:true,childList:true,characterData:true});walk(document.body);document.documentElement.lang=LG}
-let clk=0,pf=1,spT=40,spk=null;const BE=$('#beat'),isPerf=()=>{const p=(clk%1.2)/1.2;return p>.88||p<.05};
+let clk=0,pf=1,spT=40,spk=null,cs=null,csT=100;
+function chest(){const r=Math.random();let m;if(r<.6){const b=Math.floor(cps()*90+800*MU());S.e+=b;S.t+=b;m='🎁 Сундук: +'+fmt(b)+' света'}else if(r<.92){ev='gold';evk='gold';evT=20;$('#evt').style.display='block';m='🎁 Сундук: Золотой час на 20 секунд!'}else{S.sh++;m='🎁 Сундук: +1 осколок снов!'}toast(m);sfx(660,.2,'triangle',.07);sfx(990,.3,'triangle',.07,.12);sfx(1320,.4,'triangle',.06,.25)}
+function conste(){cs={n:1,els:[],t:10};for(let i=1;i<=5;i++){const d=document.createElement('div');d.className='blob cst';d.textContent=i;d.style.left=(10+Math.random()*70)+'vw';d.style.top=(15+Math.random()*55)+'vh';d.onpointerdown=ev=>{ev.stopPropagation();if(i!=cs.n){sfx(180,.2,'triangle',.05);return}d.classList.add('ok');sfx(520+i*110,.5,'sine',.07);cs.n++;if(cs.n>5)csEnd(1)};document.body.appendChild(d);cs.els.push(d)}toast('✨ Созвездие! Тапай звёзды по порядку 1→5')}
+function csEnd(w){if(!cs)return;cs.els.forEach(e=>e.remove());cs=null;if(w){const b=Math.floor(cps()*120+1500*MU());S.e+=b;S.t+=b;warm=100;toast('✨ Созвездие собрано! +'+fmt(b));sfx(784,.2,'triangle',.07);sfx(1175,.3,'triangle',.07,.1);sfx(1568,.4,'triangle',.06,.2)}}const BE=$('#beat'),isPerf=()=>{const p=(clk%1.2)/1.2;return p>.88||p<.05};
 function spark(){const d=document.createElement('div');d.className='blob spk';d.innerHTML=svg(IC['🌟']);d.style.left=(10+Math.random()*75)+'vw';d.style.top=(15+Math.random()*60)+'vh';document.body.appendChild(d);spk=d;const to=setTimeout(()=>{if(spk===d){d.remove();spk=null}},4000);d.onpointerdown=ev=>{ev.stopPropagation();clearTimeout(to);const b=Math.floor(cps()*60+500*MU());S.e+=b;S.t+=b;S.sp++;qp(5);warm=100;flt(ev.clientX,ev.clientY,'⭐ +'+fmt(b));sfx(988,.3,'triangle',.07);sfx(1318,.4,'triangle',.06,.1);sfx(1760,.5,'triangle',.05,.2);for(let i=0;i<30;i++)ps.push({x:ev.clientX,y:ev.clientY,vx:(Math.random()-.5)*10,vy:(Math.random()-.7)*8,l:1});d.remove();spk=null}}
 chkQ();
 let wl=0,wcd=0,fv=0,cuting=0;
@@ -680,6 +983,11 @@ if(window.DeviceOrientationEvent)addEventListener('deviceorientation',e=>{if(e.g
 $('.sky').innerHTML=Array.from({length:40},()=>`<b style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*2.6}s;width:${2+Math.random()*4}px;height:${2+Math.random()*4}px"></b>`).join('');
 const CUT={ru:['Когда-то небо было полно звёзд. Среди них жил маленький огонёк по имени Лумэ. Он согревал каждую звезду — и никто не чувствовал себя одиноким.','Но однажды пришла Тьма. Она была холодной и голодной. Там, где она проходила, звёзды гасли одна за другой.','Тьма поглотила всё небо. Лумэ спрятался в самом дальнем уголке ночи — и его свет почти погас.','Но огонёк помнит старую тайну: пока кто-то согревает его, он может разгореться снова. Одно касание — одна искорка тепла.','И тогда Лумэ услышал тебя. Помоги ему: тапай, копи свет и верни звёзды на небо. Только ты можешь это сделать.'],uk:['Колись небо було повне зірок. Серед них жив маленький вогник на ім’я Лумі. Він зігрівав кожну зірку — і ніхто не почувався самотнім.','Але одного разу прийшла Пітьма. Вона була холодна й голодна. Там, де вона проходила, зірки гасли одна за одною.','Пітьма поглинула все небо. Лумі сховався в найдальшому куточку ночі — і його світло ледь не згасло.','Та вогник пам’ятає давню таємницю: доки хтось зігріває його, він може розгорітися знову. Один дотик — одна іскорка тепла.','І тоді Лумі почув тебе. Допоможи йому: тапай, збирай світло й поверни зірки на небо. Лише ти можеш це зробити.'],en:['Long ago, the sky was full of stars. Among them lived a little flame named Lumi. It warmed every star, and no one ever felt alone.','But one day the Darkness came. It was cold and hungry. Wherever it passed, the stars went out, one by one.','The Darkness swallowed the whole sky. Lumi hid in the farthest corner of the night, and its light almost faded away.','But the little flame remembers an old secret: as long as someone keeps it warm, it can glow again. One touch, one spark of warmth.','And then Lumi heard you. Help it: tap, gather light and bring the stars back to the sky. Only you can do it.']};
 const CB={ru:['Пропустить','Дальше','Начать игру'],uk:['Пропустити','Далі','Почати гру'],en:['Skip','Next','Start the game']};
+CUT.es=['Hace mucho, el cielo estaba lleno de estrellas. Entre ellas vivía una llamita llamada Lumi. Daba calor a cada estrella y nadie se sentía solo.','Pero un día llegó la Oscuridad. Era fría y hambrienta. Por donde pasaba, las estrellas se apagaban una tras otra.','La Oscuridad se tragó todo el cielo. Lumi se escondió en el rincón más lejano de la noche y su luz casi se apagó.','Pero la llamita recuerda un viejo secreto: mientras alguien la mantenga caliente, puede brillar de nuevo. Un toque, una chispa de calor.','Entonces Lumi te oyó. Ayúdala: toca, reúne luz y devuelve las estrellas al cielo. Solo tú puedes hacerlo.'];
+CUT.de=['Vor langer Zeit war der Himmel voller Sterne. Unter ihnen lebte ein kleines Flämmchen namens Lumi. Es wärmte jeden Stern, und niemand fühlte sich allein.','Doch eines Tages kam die Dunkelheit. Sie war kalt und hungrig. Wo sie vorbeizog, erloschen die Sterne, einer nach dem anderen.','Die Dunkelheit verschlang den ganzen Himmel. Lumi versteckte sich in der entlegensten Ecke der Nacht, und sein Licht war fast erloschen.','Aber das Flämmchen kennt ein altes Geheimnis: Solange jemand es wärmt, kann es wieder leuchten. Eine Berührung, ein Funke Wärme.','Und dann hörte Lumi dich. Hilf ihm: Tippe, sammle Licht und bring die Sterne zurück an den Himmel. Nur du kannst das.'];
+ENCS.es=['La Oscuridad se inclinó sobre Lumi y, en lugar de frío, trajo silencio. Ya no quería apagar las estrellas.','Lumi la tocó con su luz y, por primera vez en muchos años, la Oscuridad sintió calor. Sus ojos pasaron de rosa a dorado.','Entonces se encendió una estrella en el cielo. Luego otra, y otra… Miles de lucecitas volvieron a casa.','Y se quedaron allí para siempre: Lumi, la Oscuridad y tú, junto a una cálida hoguera de estrellas. El cuento no terminó. Apenas había empezado.','Abriste los ojos. Fuera amanecía y un cálido resplandor dorado temblaba en el alféizar. Lumi vivía en tu corazón.'];
+ENCS.de=['Die Dunkelheit beugte sich über Lumi – und brachte statt Kälte Stille. Sie wollte keine Sterne mehr löschen.','Lumi berührte sie mit seinem Licht, und zum ersten Mal seit vielen Jahren wurde der Dunkelheit warm. Ihre Augen wurden von Rosa zu Gold.','Dann leuchtete ein Stern am Himmel auf. Dann ein zweiter, ein dritter … Tausende kleine Lichter kamen nach Hause.','Und sie blieben dort für immer – Lumi, die Dunkelheit und du, an einem warmen Sternenfeuer. Das Märchen war nicht zu Ende. Es hatte gerade erst begonnen.','Du öffnetest die Augen. Draußen dämmerte der Morgen, und ein warmer goldener Schimmer zitterte auf der Fensterbank. Lumi lebte in deinem Herzen.'];
+CB.es=['Saltar','Siguiente','Empezar el juego'];CB.de=['Überspringen','Weiter','Spiel starten'];CBE.es='Fin';CBE.de='Ende';
 function cut(auto){const E=auto==2;let i=0;const el=$('#cut'),T=E?ENC():CUT[LG],N=T.length,B=CB[LG],was=menu;menu=true;cuting=1;el.style.display='flex';$('#menu').style.visibility='hidden';
  const go=()=>{el.dataset.s=E?'e'+i:i;const t=$('#ct');t.style.animation='none';t.offsetWidth;t.style.animation='';t.textContent=T[i];$('#cs').textContent=B[0];$('#cn').textContent=i==N-1?(E?CBE[LG]:B[2]):B[1];speak(T[i])};
  const end=()=>{try{speechSynthesis.cancel()}catch(e){}el.style.display='none';$('#menu').style.visibility='';cuting=0;if(E){S.ec=1;menu=was;save()}else if(auto){S.cs=1;save();$('#b1').click()}else menu=was;};
